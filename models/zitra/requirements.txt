@@ -1,0 +1,1 @@
+zitra-forecast @ git+https://github.com/tomascupr/zitra-forecast.git@0ff3d1cf430c0fa173ab84fd355845f894b0d080
