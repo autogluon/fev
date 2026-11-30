@@ -414,3 +414,19 @@ dwabi:
   model_type: system
   zero_shot: false
   commercial_use: false
+
+zitra-titan-3_5:
+  organization: Zitra
+  display_name: Zitra-Titan-3.5
+  url: https://huggingface.co/tomcupr/Zitra-Titan-3.5
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: true
+
+zitra-core-3_5:
+  organization: Zitra
+  display_name: Zitra-Core-3.5
+  url: https://huggingface.co/tomcupr/Zitra-Core-3.5
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: true
