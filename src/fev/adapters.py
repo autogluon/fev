@@ -417,7 +417,12 @@ def convert_input_data(
             )
         target_columns = [univariate_target_column]
         if len(window.target_columns) > 1:
-            # For multiple targets, we split each item into multiple instances (one per target column)
+            # For multiple targets, we split each item into multiple instances (one per target column).
+            # Prefix IDs with the zero-padded item position so that sorting the univariate IDs as strings preserves the
+            # item order (otherwise e.g. "A_noop_x" < "A_x"), since many libraries sort their output by series ID.
+            width = len(str(len(past) - 1))
+            prefixed_ids = [f"{i:0{width}d}_{item_id}" for i, item_id in enumerate(past[window.id_column])]
+            past = past.remove_columns(window.id_column).add_column(name=window.id_column, column=prefixed_ids)
             past = utils.generate_univariate_targets_from_multivariate(
                 past,
                 id_column=window.id_column,
