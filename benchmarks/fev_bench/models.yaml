@@ -430,3 +430,11 @@ zitra-core-3_5:
   model_type: system
   zero_shot: true
   commercial_use: true
+
+zip_5m_v01:
+  organization: ZipTime
+  url: https://github.com/ZipengWu365/ZipTime
+  model_type: closed-api
+  zero_shot: true
+  commercial_use: false
+  display_name: Zip-5M-v0.1
