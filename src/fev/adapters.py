@@ -400,6 +400,10 @@ def convert_input_data(
 
         Setting `as_univariate=True` makes it easy to evaluate a univariate model on a multivariate task.
 
+        For multivariate tasks, the new IDs have the form `"{position}_{item_id}_{target_column}"`, where `position`
+        is the zero-padded index of the item. The prefix ensures that sorting the IDs (as many forecasting libraries do)
+        preserves the original order of items and target columns.
+
         Use [`fev.combine_univariate_predictions_to_multivariate`][fev.combine_univariate_predictions_to_multivariate] to combine univariate predictions back to the
         multivariate format.
     univariate_target_column
@@ -417,9 +421,7 @@ def convert_input_data(
             )
         target_columns = [univariate_target_column]
         if len(window.target_columns) > 1:
-            # For multiple targets, we split each item into multiple instances (one per target column).
-            # Prefix IDs with the zero-padded item position so that sorting the univariate IDs as strings preserves the
-            # item order (otherwise e.g. "A_noop_x" < "A_x"), since many libraries sort their output by series ID.
+            # Split each item into one instance per target column. The position prefix keeps item order under ID sorting.
             width = len(str(len(past) - 1))
             prefixed_ids = [f"{i:0{width}d}_{item_id}" for i, item_id in enumerate(past[window.id_column])]
             past = past.remove_columns(window.id_column).add_column(name=window.id_column, column=prefixed_ids)
