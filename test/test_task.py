@@ -317,6 +317,22 @@ def test_if_predictions_are_not_available_for_all_columns_then_error_is_raised()
         task.evaluation_summary(predictions, model_name="naive")
 
 
+def test_when_converting_multivariate_task_to_univariate_then_sorting_ids_preserves_item_order(tmp_path):
+    # "A" < "A_noop", but "A_noop_x" < "A_x", so naive "{id}_{col}" IDs don't sort in the item order
+    item_ids = ["A", "A_noop", "B"]
+    ts = pd.date_range("2026-01-01", periods=20, freq="h").to_numpy()
+    df = pd.DataFrame({"id": item_ids, "timestamp": [ts] * 3, "x": [np.ones(20)] * 3, "y": [np.ones(20)] * 3})
+    df.to_parquet(tmp_path / "data.parquet")
+    task = fev.Task(dataset_path=str(tmp_path / "data.parquet"), horizon=4, target=["x", "y"])
+    window = task.get_window(0)
+
+    past, future = fev.convert_input_data(window, adapter="datasets", as_univariate=True)
+    univariate_ids = list(past["id"])
+    assert sorted(univariate_ids) == univariate_ids
+    assert list(future["id"]) == univariate_ids
+    assert [uid.split("_", 1)[1] for uid in univariate_ids] == ["A_x", "A_y", "A_noop_x", "A_noop_y", "B_x", "B_y"]
+
+
 @pytest.mark.parametrize("target", [["OT"], ["OT", "LULL", "HULL"]])
 @pytest.mark.parametrize("return_type", ["dict", "list", "DatasetDict", "Dataset"])
 @pytest.mark.parametrize("univariate_target_column", ["target", "CUSTOM_TARGET"])
