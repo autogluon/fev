@@ -431,3 +431,33 @@ def test_when_long_df_provided_then_pyarrow_path_matches_old_groupby_output():
     expected_per_id = {f"id_{i}": [float(i * 100 + t) for t in range(6)] for i in range(4)}
     for row in ds:
         assert list(row["target"]) == expected_per_id[row["item_id"]]
+
+
+def test_when_predictions_have_indices_then_combine_univariate_uses_selected_order():
+    preds = Dataset.from_list(
+        [
+            {"predictions": [10.0, 10.0]},
+            {"predictions": [20.0, 20.0]},
+            {"predictions": [30.0, 30.0]},
+            {"predictions": [40.0, 40.0]},
+        ]
+    ).select([2, 3, 0, 1])
+    assert preds._indices is not None
+
+    combined = fev.utils.combine_univariate_predictions_to_multivariate(preds, target_columns=["X", "Y"])
+    assert combined["X"][0]["predictions"] == [30.0, 30.0]
+    assert combined["Y"][0]["predictions"] == [40.0, 40.0]
+    assert combined["X"][1]["predictions"] == [10.0, 10.0]
+    assert combined["Y"][1]["predictions"] == [20.0, 20.0]
+
+
+def test_when_dataset_has_indices_then_validate_uses_selected_rows():
+    ds = Dataset.from_list(
+        [
+            {"id": "A", "timestamp": pd.date_range("2020", freq="D", periods=3), "target": [1.0, 2.0, 3.0]},
+            {"id": "B", "timestamp": pd.date_range("2020", freq="D", periods=3), "target": [1.0, 2.0, 3.0, 4.0]},
+            {"id": "C", "timestamp": pd.date_range("2020", freq="D", periods=3), "target": [1.0, 2.0, 3.0]},
+        ]
+    ).select([0, 2])
+    assert ds._indices is not None
+    fev.utils.validate_time_series_dataset(ds)

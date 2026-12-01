@@ -98,6 +98,8 @@ def validate_time_series_dataset(
     )
 
     # Ensure that for each row all entries in columns of type Sequence have the same length
+    if getattr(dataset, "_indices", None) is not None:
+        dataset = dataset.flatten_indices()
     table = dataset.data.table
     expected_lengths = pc.list_value_length(table[timestamp_column])
     for col in dynamic_columns:
@@ -406,6 +408,8 @@ def combine_univariate_predictions_to_multivariate(
     assert len(predictions) % len(target_columns) == 0, (
         "Number of predictions must be divisible by the number of target columns"
     )
+    if getattr(predictions, "_indices", None) is not None:
+        predictions = predictions.flatten_indices()
     table = predictions.data.table
     prediction_dict = {}
     for i, col in enumerate(target_columns):
