@@ -430,3 +430,17 @@ zitra-core-3_5:
   model_type: system
   zero_shot: true
   commercial_use: true
+
+pathfm-125m:
+  organization: Caltech / AWS
+  url: https://huggingface.co/autogluon/pathfm-125m
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: false
+  hidden: true
+pathfm-300m:
+  organization: Caltech / AWS
+  url: https://huggingface.co/autogluon/pathfm-300m
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: false
