@@ -167,7 +167,7 @@ class EvaluationWindow:
         pred_tables = {}
         for col in self.target_columns:
             pred_ds = predictions[col]
-            if getattr(pred_ds, "_indices", None) is not None:
+            if pred_ds._indices is not None:
                 pred_ds = pred_ds.flatten_indices()
             pred_tables[col] = pred_ds.data.table
             pred_arrs.append(pc.list_flatten(pred_tables[col].column(PREDICTIONS)).to_numpy(zero_copy_only=False))
@@ -885,7 +885,7 @@ class Task:
         expected_columns = set(self.predictions_schema.keys())
         cleaned: dict[str, datasets.Dataset] = {}
         for target_col, pred_ds in predictions.items():
-            if getattr(pred_ds, "_indices", None) is not None:
+            if pred_ds._indices is not None:
                 pred_ds = pred_ds.flatten_indices()
             cleaned[target_col] = pred_ds
             table = pred_ds.data.table

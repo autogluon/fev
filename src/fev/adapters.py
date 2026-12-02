@@ -62,7 +62,7 @@ class PandasAdapter(DatasetAdapter):
         import pyarrow as pa
         import pyarrow.compute as pc
 
-        if getattr(dataset, "_indices", None) is not None:
+        if dataset._indices is not None:
             dataset = dataset.flatten_indices()
         table = dataset.data.table
         seq_cols = [col for col in table.column_names if col != id_column]

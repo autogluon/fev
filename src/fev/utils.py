@@ -98,7 +98,7 @@ def validate_time_series_dataset(
     )
 
     # Ensure that for each row all entries in columns of type Sequence have the same length
-    if getattr(dataset, "_indices", None) is not None:
+    if dataset._indices is not None:
         dataset = dataset.flatten_indices()
     table = dataset.data.table
     expected_lengths = pc.list_value_length(table[timestamp_column])
@@ -306,7 +306,7 @@ def generate_univariate_targets_from_multivariate(
     num_proc
         Number of processes for parallel processing.
     """
-    if getattr(dataset, "_indices", None) is not None:
+    if dataset._indices is not None:
         dataset = dataset.flatten_indices()
 
     table = dataset.data.table
@@ -408,7 +408,7 @@ def combine_univariate_predictions_to_multivariate(
     assert len(predictions) % len(target_columns) == 0, (
         "Number of predictions must be divisible by the number of target columns"
     )
-    if getattr(predictions, "_indices", None) is not None:
+    if predictions._indices is not None:
         predictions = predictions.flatten_indices()
     table = predictions.data.table
     prediction_dict = {}
@@ -538,7 +538,7 @@ def past_future_split(
     """
     # Flatten indices if dataset has been sorted/filtered, so row order in dataset
     # matches the physical order in the underlying Arrow table
-    if getattr(dataset, "_indices", None) is not None:
+    if dataset._indices is not None:
         dataset = dataset.flatten_indices()
 
     table = dataset.data.table
