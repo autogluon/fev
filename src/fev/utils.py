@@ -105,6 +105,7 @@ def validate_time_series_dataset(
     )
 
     # Ensure that for each row all entries in columns of type Sequence have the same length
+    dataset = _flatten_indices(dataset)
     table = dataset.data.table
     expected_lengths = pc.list_value_length(table[timestamp_column])
     for col in dynamic_columns:
@@ -311,6 +312,7 @@ def generate_univariate_targets_from_multivariate(
     num_proc
         Number of processes for parallel processing.
     """
+    dataset = _flatten_indices(dataset)
     table = dataset.data.table
     N = table.num_rows
     D = len(generate_univariate_targets_from)
@@ -537,6 +539,7 @@ def past_future_split(
     tuple[datasets.Dataset, datasets.Dataset]
         Tuple of (past_data, future_data) with sequence columns sliced appropriately.
     """
+    dataset = _flatten_indices(dataset)
     table = dataset.data.table
     timestamps_col = table[timestamp_column].combine_chunks()
     sequence_columns = [col for col, feat in dataset.features.items() if isinstance(feat, datasets.Sequence)]
