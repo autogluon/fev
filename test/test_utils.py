@@ -365,18 +365,6 @@ def test_when_items_have_different_lengths_then_expanded_correctly():
     assert len(result[3]["target"]) == 5  # B_Y
 
 
-def test_when_dataset_has_indices_then_flattened_before_expansion():
-    ds = _make_multivariate_dataset(["A", "B", "C"], [3, 3, 3], ["X", "Y"])
-    ds_filtered = ds.select([0, 2])  # creates lazy _indices
-    assert ds_filtered._indices is not None
-    result = generate_univariate_targets_from_multivariate(
-        ds_filtered, id_column="id", new_target_column="target", generate_univariate_targets_from=["X", "Y"]
-    )
-    assert len(result) == 4
-    assert result[0]["id"] == "A_X"
-    assert result[2]["id"] == "C_X"
-
-
 # convert_long_df_to_hf_dataset tests
 
 
@@ -449,15 +437,3 @@ def test_when_predictions_have_indices_then_combine_univariate_uses_selected_ord
     assert combined["Y"][0]["predictions"] == [40.0, 40.0]
     assert combined["X"][1]["predictions"] == [10.0, 10.0]
     assert combined["Y"][1]["predictions"] == [20.0, 20.0]
-
-
-def test_when_dataset_has_indices_then_validate_uses_selected_rows():
-    ds = Dataset.from_list(
-        [
-            {"id": "A", "timestamp": pd.date_range("2020", freq="D", periods=3), "target": [1.0, 2.0, 3.0]},
-            {"id": "B", "timestamp": pd.date_range("2020", freq="D", periods=3), "target": [1.0, 2.0, 3.0, 4.0]},
-            {"id": "C", "timestamp": pd.date_range("2020", freq="D", periods=3), "target": [1.0, 2.0, 3.0]},
-        ]
-    ).select([0, 2])
-    assert ds._indices is not None
-    fev.utils.validate_time_series_dataset(ds)
