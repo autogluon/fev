@@ -25,6 +25,13 @@ __all__ = [
 ]
 
 
+def _flatten_indices(dataset: datasets.Dataset) -> datasets.Dataset:
+    """Materialize lazy indices (from `.select`, `.sort`, `.filter`, ...) so that `dataset.data.table` matches row order."""
+    if dataset._indices is not None:
+        dataset = dataset.flatten_indices()
+    return dataset
+
+
 def validate_time_series_dataset(
     dataset: datasets.Dataset,
     id_column: str = "id",
@@ -98,6 +105,7 @@ def validate_time_series_dataset(
     )
 
     # Ensure that for each row all entries in columns of type Sequence have the same length
+    dataset = _flatten_indices(dataset)
     table = dataset.data.table
     expected_lengths = pc.list_value_length(table[timestamp_column])
     for col in dynamic_columns:
@@ -304,9 +312,7 @@ def generate_univariate_targets_from_multivariate(
     num_proc
         Number of processes for parallel processing.
     """
-    if getattr(dataset, "_indices", None) is not None:
-        dataset = dataset.flatten_indices()
-
+    dataset = _flatten_indices(dataset)
     table = dataset.data.table
     N = table.num_rows
     D = len(generate_univariate_targets_from)
@@ -406,6 +412,7 @@ def combine_univariate_predictions_to_multivariate(
     assert len(predictions) % len(target_columns) == 0, (
         "Number of predictions must be divisible by the number of target columns"
     )
+    predictions = _flatten_indices(predictions)
     table = predictions.data.table
     prediction_dict = {}
     for i, col in enumerate(target_columns):
@@ -532,11 +539,7 @@ def past_future_split(
     tuple[datasets.Dataset, datasets.Dataset]
         Tuple of (past_data, future_data) with sequence columns sliced appropriately.
     """
-    # Flatten indices if dataset has been sorted/filtered, so row order in dataset
-    # matches the physical order in the underlying Arrow table
-    if getattr(dataset, "_indices", None) is not None:
-        dataset = dataset.flatten_indices()
-
+    dataset = _flatten_indices(dataset)
     table = dataset.data.table
     timestamps_col = table[timestamp_column].combine_chunks()
     sequence_columns = [col for col, feat in dataset.features.items() if isinstance(feat, datasets.Sequence)]

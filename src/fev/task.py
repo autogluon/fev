@@ -164,7 +164,7 @@ class EvaluationWindow:
         pred_arrs = []
         pred_tables = {}
         for col in self.target_columns:
-            pred_tables[col] = predictions[col].data.table
+            pred_tables[col] = utils._flatten_indices(predictions[col]).data.table
             pred_arrs.append(pc.list_flatten(pred_tables[col].column(PREDICTIONS)).to_numpy(zero_copy_only=False))
         y_pred = np.stack(pred_arrs, axis=1, dtype=np.float64).reshape(N, H, D)
 
@@ -843,7 +843,10 @@ class Task:
             raise ValueError(f"Missing predictions for columns {missing_columns} (got {sorted(predictions.keys())})")
 
         expected_columns = set(self.predictions_schema.keys())
+        cleaned: dict[str, datasets.Dataset] = {}
         for target_col, pred_ds in predictions.items():
+            pred_ds = utils._flatten_indices(pred_ds)
+            cleaned[target_col] = pred_ds
             table = pred_ds.data.table
             if missing := expected_columns - set(table.column_names):
                 raise ValueError(
@@ -867,7 +870,7 @@ class Task:
                         f"Predictions contain NaN or Inf values. "
                         f"First invalid value in column '{col}' for target '{target_col}' at item {bad_item}."
                     )
-        return predictions
+        return datasets.DatasetDict(cleaned)
 
     @property
     def metrics(self) -> list[Metric]:

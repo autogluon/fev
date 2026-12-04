@@ -500,3 +500,48 @@ def test_when_datasets_prefix_is_set_then_config_dataset_is_loaded_from_mirror(t
 
     assert len(loaded_dataset) == 1
     assert loaded_dataset[0]["id"] == "series_0"
+
+
+def test_when_predictions_have_indices_then_evaluation_uses_selected_order(tmp_path):
+    dataset_path = tmp_path / "data.parquet"
+    timestamps = pd.date_range("2024-01-01", periods=10, freq="D")
+    datasets.Dataset.from_list(
+        [
+            {"id": "A", "timestamp": timestamps, "target": [0.0] * 10},
+            {"id": "B", "timestamp": timestamps, "target": [100.0] * 10},
+        ]
+    ).to_parquet(dataset_path)
+
+    task = fev.Task(dataset_path=str(dataset_path), horizon=2, eval_metric="MAE")
+
+    sorted_preds = datasets.Dataset.from_list(
+        [
+            {"id": "B", "predictions": [100.0, 100.0]},
+            {"id": "A", "predictions": [0.0, 0.0]},
+        ]
+    ).sort("id")
+    assert sorted_preds._indices is not None
+
+    summary = task.evaluation_summary([sorted_preds], model_name="sorted")
+    assert np.isclose(summary["MAE"], 0.0)
+
+    window = task.get_window(0)
+    direct_scores = window.compute_metrics(
+        datasets.DatasetDict({"target": sorted_preds}),
+        metrics=task.metrics,
+        seasonality=task.seasonality,
+        quantile_levels=task.quantile_levels,
+    )
+    assert np.isclose(direct_scores["MAE"], 0.0)
+
+    subset_preds = datasets.Dataset.from_list(
+        [
+            {"predictions": [0.0, 0.0]},
+            {"predictions": [float("nan"), float("nan")]},
+            {"predictions": [100.0, 100.0]},
+        ]
+    ).select([0, 2])
+    assert subset_preds._indices is not None
+
+    subset_summary = task.evaluation_summary([subset_preds], model_name="subset")
+    assert np.isclose(subset_summary["MAE"], 0.0)
