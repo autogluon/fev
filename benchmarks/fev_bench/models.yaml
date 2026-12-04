@@ -444,3 +444,47 @@ pathfm-300m:
   model_type: pretrained
   zero_shot: true
   commercial_use: false
+
+tsfm-1-4m:
+  organization: Predict.ai (by CelMind)
+  url: https://github.com/CelMind/predict-ai-tsfm-1
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: false
+  display_name: TSFM-1-4M
+  hidden: true
+
+tsfm-1-10m:
+  organization: Predict.ai (by CelMind)
+  url: https://github.com/CelMind/predict-ai-tsfm-1
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: false
+  display_name: TSFM-1-10M
+  hidden: true
+
+tsfm-1-28m:
+  organization: Predict.ai (by CelMind)
+  url: https://github.com/CelMind/predict-ai-tsfm-1
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: false
+  display_name: TSFM-1-28M
+  hidden: true
+
+tsfm-1-120m:
+  organization: Predict.ai (by CelMind)
+  url: https://github.com/CelMind/predict-ai-tsfm-1
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: false
+  display_name: TSFM-1-120M
+  hidden: true
+
+tsfm-1-224m:
+  organization: Predict.ai (by CelMind)
+  url: https://github.com/CelMind/predict-ai-tsfm-1
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: false
+  display_name: TSFM-1-224M
