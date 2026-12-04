@@ -54,10 +54,6 @@ scores (`<name>_items.csv`, which the leaderboard is computed from).
 
 ```bash
 python models/evaluate.py -m <model> -b benchmarks/fev_text/tasks.yaml --per-item
-# the seasonal naive baseline (needs Python 3.12: statsforecast's dependencies have no Python 3.14 wheels)
-uv venv -p 3.12 && uv pip install -e . -r models/statsforecast/requirements.txt
-.venv/bin/python models/evaluate.py -d -m statsforecast -n seasonal_naive -k '{"model": "seasonalnaive"}' \
-    -b benchmarks/fev_text/tasks.yaml --per-item
 ```
 
 ```python
