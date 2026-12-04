@@ -488,3 +488,11 @@ tsfm-1-224m:
   zero_shot: true
   commercial_use: false
   display_name: TSFM-1-224M
+
+zip_5m_v01:
+  organization: University of Birmingham
+  url: https://github.com/ZipengWu365/ZipTime
+  model_type: closed-api
+  zero_shot: true
+  commercial_use: false
+  display_name: Zip-5M-v0.1
