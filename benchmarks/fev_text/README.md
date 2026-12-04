@@ -54,11 +54,17 @@ scores (`<name>_items.csv`, which the leaderboard is computed from).
 
 ```bash
 python models/evaluate.py -m <model> -b benchmarks/fev_text/tasks.yaml --per-item
+# the seasonal naive baseline (needs Python 3.12: statsforecast's dependencies have no Python 3.14 wheels)
+uv venv -p 3.12 && uv pip install -e . -r models/statsforecast/requirements.txt
+.venv/bin/python models/evaluate.py -d -m statsforecast -n seasonal_naive -k '{"model": "seasonalnaive"}' \
+    -b benchmarks/fev_text/tasks.yaml --per-item
 ```
 
 ```python
+# run from benchmarks/fev_text/
+import sys; sys.path.append("scripts")
 import pandas as pd
-from leaderboard import compute_leaderboard  # benchmarks/fev_text/scripts/leaderboard.py
+from leaderboard import compute_leaderboard
 
 results = pd.concat(pd.read_csv(f) for f in ["results/seasonal_naive_items.csv", "results/chronos-2_items.csv"])
 compute_leaderboard(results, metric_column="MQL")

@@ -6,6 +6,7 @@ scenario family, and every family counts equally; units and families are read fr
 Confidence intervals resample units within each family.
 """
 
+import os
 from functools import cache
 from pathlib import Path
 
@@ -72,7 +73,7 @@ def compute_leaderboard(
     max_relative_error: float = 30.0,
     n_resamples: int | None = None,
     seed: int = 123,
-    data: str = HF_REPO,
+    data: str | None = None,
 ) -> pd.DataFrame:
     """Leaderboard from per-item scores, with the columns of `fev.analysis.leaderboard`.
 
@@ -90,11 +91,12 @@ def compute_leaderboard(
         Number of bootstrap resamples for 95% confidence intervals.
     seed : int
         Random seed of the bootstrap.
-    data : str
-        fev-text data to read the item metadata from: Hugging Face repo id or local directory.
+    data : str, optional
+        fev-text data to read the item metadata from: Hugging Face repo id or local directory. Defaults to
+        `FEV_DATASETS_PREFIX` if set, otherwise the Hugging Face repo.
     """
     log_ratios = _log_ratios(results, metric_column, baseline_model, min_relative_error, max_relative_error)
-    meta = load_item_metadata(data)
+    meta = load_item_metadata(data or os.environ.get("FEV_DATASETS_PREFIX") or HF_REPO)
     item_units = meta.loc[log_ratios.index, "unit"].to_numpy()
     unit_rows = {u: np.flatnonzero(item_units == u) for u in dict.fromkeys(item_units)}
     unit_family = dict(zip(meta["unit"], meta["family"]))
