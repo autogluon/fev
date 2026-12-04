@@ -1,4 +1,5 @@
 predictai-tsfm @ git+https://github.com/CelMind/predict-ai-tsfm-1.git@b5f1a7aa4befb1b8e7ad71a78fcda1de3fda2372
+huggingface-hub==2.5.0
 torch==2.9.1
 safetensors==0.8.0
 datasets==4.8.5

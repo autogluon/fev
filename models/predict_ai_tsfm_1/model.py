@@ -1,9 +1,5 @@
 from __future__ import annotations
 
-import os
-import tarfile
-import tempfile
-import urllib.request
 from pathlib import Path
 from typing import ClassVar
 
@@ -11,27 +7,29 @@ import datasets
 
 import fev
 
-_RELEASE_BASE = "https://github.com/CelMind/predict-ai-tsfm-1/releases/download/v1.0.0"
+_HF_REPO_ID = "CelMind/predict-ai-tsfm-1"
+_HF_COMMIT = "ffd4aa83b7e02d04c67b1e1d61edf89127c01261"
 
 
-def _ensure_checkpoint(revision: str, checkpoint_dir: str | None = None) -> Path:
+def _ensure_checkpoint(
+    revision: str,
+    repo_id: str = _HF_REPO_ID,
+    hf_revision: str = _HF_COMMIT,
+    checkpoint_dir: str | None = None,
+) -> Path:
     if checkpoint_dir is not None:
         return Path(checkpoint_dir).expanduser()
-    cache_root = Path(os.environ.get("PREDICTAI_TSFM_CACHE", Path.home() / ".cache" / "predictai_tsfm"))
-    target = cache_root / revision
-    if (target / "manifest.json").is_file() and (target / "model.safetensors").is_file():
-        return target
-    cache_root.mkdir(parents=True, exist_ok=True)
-    url = f"{_RELEASE_BASE}/{revision}.tar.gz"
-    with tempfile.NamedTemporaryFile(suffix=".tar.gz", delete=False) as tmp:
-        tmp_path = Path(tmp.name)
-    try:
-        urllib.request.urlretrieve(url, tmp_path)
-        with tarfile.open(tmp_path, "r:gz") as tar:
-            tar.extractall(path=cache_root, filter="data")
-    finally:
-        tmp_path.unlink(missing_ok=True)
-    return target
+
+    from huggingface_hub import snapshot_download
+
+    root = Path(
+        snapshot_download(
+            repo_id=repo_id,
+            revision=hf_revision,
+            allow_patterns=[f"{revision}/*"],
+        )
+    )
+    return root / revision
 
 
 class PredictAITSFM1Model(fev.ForecastingModel):
@@ -43,12 +41,16 @@ class PredictAITSFM1Model(fev.ForecastingModel):
     def __init__(
         self,
         revision: str = "tsfm-1-224m-v1",
+        repo_id: str = _HF_REPO_ID,
+        hf_revision: str = _HF_COMMIT,
         device: str = "cuda",
         dtype: str = "float32",
         checkpoint_dir: str | None = None,
     ) -> None:
         super().__init__()
         self.revision = revision
+        self.repo_id = repo_id
+        self.hf_revision = hf_revision
         self.device = device
         self.dtype = dtype
         self.checkpoint_dir = checkpoint_dir
@@ -63,7 +65,12 @@ class PredictAITSFM1Model(fev.ForecastingModel):
             dev = self.device
             if dev == "auto":
                 dev = "cuda" if torch.cuda.is_available() else "cpu"
-            ckpt = _ensure_checkpoint(self.revision, self.checkpoint_dir)
+            ckpt = _ensure_checkpoint(
+                self.revision,
+                repo_id=self.repo_id,
+                hf_revision=self.hf_revision,
+                checkpoint_dir=self.checkpoint_dir,
+            )
             self._model = load_model(
                 "tsfm-1",
                 checkpoint=ckpt,
