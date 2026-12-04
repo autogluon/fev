@@ -1,0 +1,7 @@
+predictai-tsfm @ git+https://github.com/CelMind/predict-ai-tsfm-1.git@b5f1a7aa4befb1b8e7ad71a78fcda1de3fda2372
+torch==2.9.1
+safetensors==0.8.0
+datasets==4.8.5
+numpy==1.26.4
+pandas==2.3.3
+PyYAML==6.0.3
