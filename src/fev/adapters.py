@@ -62,8 +62,7 @@ class PandasAdapter(DatasetAdapter):
         import pyarrow as pa
         import pyarrow.compute as pc
 
-        if getattr(dataset, "_indices", None) is not None:
-            dataset = dataset.flatten_indices()
+        dataset = utils._flatten_indices(dataset)
         table = dataset.data.table
         seq_cols = [col for col in table.column_names if col != id_column]
         lengths = pc.list_value_length(table.column(seq_cols[0])).to_numpy()

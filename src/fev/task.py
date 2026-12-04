@@ -1,8 +1,6 @@
 import collections
 import copy
 import dataclasses
-import hashlib
-import json
 import logging
 import os
 import pprint
@@ -166,7 +164,7 @@ class EvaluationWindow:
         pred_arrs = []
         pred_tables = {}
         for col in self.target_columns:
-            pred_tables[col] = predictions[col].data.table
+            pred_tables[col] = utils._flatten_indices(predictions[col]).data.table
             pred_arrs.append(pc.list_flatten(pred_tables[col].column(PREDICTIONS)).to_numpy(zero_copy_only=False))
         y_pred = np.stack(pred_arrs, axis=1, dtype=np.float64).reshape(N, H, D)
 
@@ -342,11 +340,6 @@ class Task:
         name of 2 parent directories for local or S3-based datasets.
 
         This field is only here for convenience and is not used for any validation when computing the results.
-    task_description : str | None, default None
-        Text description of the task.
-    column_descriptions : dict[str, str] | None, default None
-        Text description of each column used by the task. If provided, the keys must exactly match the target,
-        dynamic and static columns of the task. Cannot be combined with `generate_univariate_targets_from`.
 
     Examples
     --------
@@ -386,8 +379,6 @@ class Task:
     past_dynamic_columns: list[str] = dataclasses.field(default_factory=list)
     static_columns: list[str] = dataclasses.field(default_factory=list)
     task_name: str | None = None
-    task_description: str | None = None
-    column_descriptions: dict[str, str] | None = None
 
     def __post_init__(self):
         if self.task_name is None:
@@ -466,21 +457,6 @@ class Task:
             raise ValueError(
                 "`generate_univariate_targets_from` cannot be used for multivariate tasks (when `target` is a list)"
             )
-
-        if self.column_descriptions is not None:
-            if self.generate_univariate_targets_from is not None:
-                raise ValueError(
-                    "`column_descriptions` cannot be combined with `generate_univariate_targets_from`, since each "
-                    "generated series has a different source column"
-                )
-            expected = set(self.target_columns + self.dynamic_columns + self.static_columns)
-            missing = sorted(expected - set(self.column_descriptions))
-            unexpected = sorted(set(self.column_descriptions) - expected)
-            if missing or unexpected:
-                raise ValueError(
-                    "`column_descriptions` must have exactly one entry per target, dynamic and static column of the "
-                    f"task. Missing: {missing}. Unexpected: {unexpected}."
-                )
 
         # Attributes computed after the dataset is loaded
         self._full_dataset: datasets.Dataset | None = None
@@ -652,19 +628,6 @@ class Task:
         if self._freq is None:
             raise ValueError("Please load dataset first with `task.load_full_dataset()`")
         return self._freq
-
-    @property
-    def description_fingerprint(self) -> str | None:
-        """Fingerprint of `task_description` and `column_descriptions`, or `None` if both are `None`."""
-        if self.task_description is None and self.column_descriptions is None:
-            return None
-        payload = json.dumps(
-            {"task_description": self.task_description, "column_descriptions": self.column_descriptions},
-            sort_keys=True,
-            separators=(",", ":"),
-            ensure_ascii=False,
-        )
-        return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
     @property
     def dynamic_columns(self) -> list[str]:
@@ -880,7 +843,10 @@ class Task:
             raise ValueError(f"Missing predictions for columns {missing_columns} (got {sorted(predictions.keys())})")
 
         expected_columns = set(self.predictions_schema.keys())
+        cleaned: dict[str, datasets.Dataset] = {}
         for target_col, pred_ds in predictions.items():
+            pred_ds = utils._flatten_indices(pred_ds)
+            cleaned[target_col] = pred_ds
             table = pred_ds.data.table
             if missing := expected_columns - set(table.column_names):
                 raise ValueError(
@@ -904,7 +870,7 @@ class Task:
                         f"Predictions contain NaN or Inf values. "
                         f"First invalid value in column '{col}' for target '{target_col}' at item {bad_item}."
                     )
-        return predictions
+        return datasets.DatasetDict(cleaned)
 
     @property
     def metrics(self) -> list[Metric]:
@@ -974,8 +940,7 @@ class Task:
 
             - `model_name` - name of the model
             - `test_error` - value of the `task.eval_metric` averaged over all evaluation windows (lower is better)
-            - all `Task` attributes obtained via `task.to_dict()`, except `task_description` and
-              `column_descriptions`, which are replaced by `description_fingerprint`.
+            - all `Task` attributes obtained via `task.to_dict()`.
             - values of `task.extra_metrics` averaged all evaluation windows
             - `num_forecasts` - total number of forecasts made across all windows (accounting for multivariate targets)
             - `dataset_fingerprint` - fingerprint of the dataset generated by the HF `datasets` library
@@ -984,10 +949,6 @@ class Task:
         """
         summary: dict[str, Any] = {"model_name": model_name}
         summary.update(self.to_dict())
-        # Keep summaries small: descriptions are identified by their fingerprint only
-        summary.pop("task_description")
-        summary.pop("column_descriptions")
-        summary["description_fingerprint"] = self.description_fingerprint
         metrics = self.metrics
         eval_metric = metrics[0]
 

@@ -1,0 +1,1342 @@
+# fev-text: forecasting with time series and text. Data: https://huggingface.co/datasets/autogluon/fev_text_datasets
+# Restore the full data first (see README.md), then run with FEV_DATASETS_PREFIX=<restored dir>. Without
+# restoring, tasks whose data is not distributed fail with missing columns.
+#
+# Items of a task can share time ranges and histories (counterfactual variants): models must not share
+# information across the items of a batch.
+tasks:
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S1_capacity_migration
+  horizon: 576
+  num_windows: 1
+  seasonality: 288
+  target: [cpu_demand_deployment_01, cpu_demand_deployment_02]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S1_capacity_modelgen
+  horizon: 576
+  num_windows: 1
+  seasonality: 288
+  target: [cpu_demand_current_generation, cpu_demand_new_generation]
+  past_dynamic_columns: [cpu_demand_previous_generation]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S1_capacity_onboarding
+  horizon: 576
+  num_windows: 1
+  seasonality: 288
+  target: [cpu_demand]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S1_capacity_redistribution_n02
+  horizon: 576
+  num_windows: 1
+  seasonality: 288
+  target: [cpu_demand_deployment_01, cpu_demand_deployment_02]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S1_capacity_redistribution_n03
+  horizon: 576
+  num_windows: 1
+  seasonality: 288
+  target: [cpu_demand_deployment_01, cpu_demand_deployment_02, cpu_demand_deployment_03]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S1_capacity_redistribution_n04
+  horizon: 576
+  num_windows: 1
+  seasonality: 288
+  target: [cpu_demand_deployment_01, cpu_demand_deployment_02, cpu_demand_deployment_03, cpu_demand_deployment_04]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S1_capacity_redistribution_n05
+  horizon: 576
+  num_windows: 1
+  seasonality: 288
+  target: [cpu_demand_deployment_01, cpu_demand_deployment_02, cpu_demand_deployment_03, cpu_demand_deployment_04, cpu_demand_deployment_05]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S1_capacity_rerouting
+  horizon: 576
+  num_windows: 1
+  seasonality: 288
+  target: [cpu_demand]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_air_holiday_travel_1D
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [travelers]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_civic_heat_season_rule_1D
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [bronx_requests, brooklyn_requests, manhattan_requests, queens_requests]
+  past_dynamic_columns: [tmin_c, tmax_c]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_civic_july4_fireworks_1D
+  horizon: 21
+  num_windows: 1
+  seasonality: 7
+  target: [bronx_requests, brooklyn_requests, manhattan_requests, queens_requests, staten_island_requests]
+  past_dynamic_columns: [precip_mm, tmax_c]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_en_civic_holiday_profile
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [demand]
+  known_dynamic_columns: [temperature]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_en_dr_cancelled
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [demand]
+  known_dynamic_columns: [dr_event, temperature]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_energy_federal_holiday_1H
+  horizon: 168
+  num_windows: 1
+  seasonality: 168
+  target: [demand_mw]
+  known_dynamic_columns: [temp_c]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_energy_holiday_multizone_1H
+  horizon: 168
+  num_windows: 1
+  seasonality: 168
+  target: [nyc_load_mw, longisland_load_mw, west_load_mw]
+  known_dynamic_columns: [temp_nyc_c, temp_nyiso_longil_c, temp_nyiso_west_c]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_entsoe_holiday_1H
+  horizon: 48
+  num_windows: 1
+  seasonality: 24
+  target: [load]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_event_entsoe
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_event_ercot
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_event_favorita
+  horizon: 42
+  num_windows: 1
+  seasonality: 7
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_event_loop
+  horizon: 288
+  num_windows: 1
+  seasonality: 288
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_event_rohlik
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_event_rossmann
+  horizon: 42
+  num_windows: 1
+  seasonality: 7
+  target: [target]
+  known_dynamic_columns: [Open, Promo, SchoolHoliday]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_mo_fare_promo
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [trips]
+  known_dynamic_columns: [precipitation, temperature, wind_speed]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_mo_stadium_event
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [trips]
+  known_dynamic_columns: [precipitation, temperature, wind_speed]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_mo_station_construction
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [trips]
+  known_dynamic_columns: [precipitation, temperature, wind_speed]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_mobility_ballpark_homestand_1H
+  horizon: 168
+  num_windows: 1
+  seasonality: 168
+  target: [trips, trips_other]
+  known_dynamic_columns: [temp_c, precip_mm]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_mobility_holiday_profile_1H
+  horizon: 168
+  num_windows: 1
+  seasonality: 168
+  target: [trips, trips_other]
+  known_dynamic_columns: [temp_c, precip_mm]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_transit_ballpark_homestand_1H
+  horizon: 168
+  num_windows: 1
+  seasonality: 168
+  target: [entries]
+  known_dynamic_columns: [temp_c, precip_mm]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_transit_holiday_modes_1D
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [subway, bus, lirr, mnr]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_transit_tennis_major_1H
+  horizon: 168
+  num_windows: 1
+  seasonality: 168
+  target: [entries]
+  known_dynamic_columns: [temp_c, precip_mm]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_wa_diversion_season
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [discharge]
+  known_dynamic_columns: [precipitation]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_wa_hydropeaking_change
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [discharge]
+  known_dynamic_columns: [precipitation]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_wa_pulse_release
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [discharge]
+  known_dynamic_columns: [precipitation]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_water_storm_large_basin_1H
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [flow]
+  known_dynamic_columns: [precip_mm, temp_c]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_water_storm_threshold_1H
+  horizon: 96
+  num_windows: 1
+  seasonality: 24
+  target: [flow]
+  known_dynamic_columns: [precip_mm, temp_c]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_web_anniversary
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [views]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_web_awards_ceremony_D
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [views_event, views_related]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_web_election_day_D
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [views_event, views_related]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_web_film_release_D
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [views_event, views_related]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_web_product_keynote_D
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [views_event, views_related]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_web_scheduled_observance_D
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [views_event, views_related]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_web_scheduled_premiere
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [views]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_web_sports_final_D
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [views_event, views_related]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_web_weekly_episodes
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [views]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_wx_cold_front_advisory
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [temperature]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S2_wx_heat_dome_advisory
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [temperature]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_cannibal_rossmann
+  horizon: 42
+  num_windows: 1
+  seasonality: 7
+  target: [site_a, site_b]
+  known_dynamic_columns: [site_a_Open, site_a_Promo, site_a_SchoolHoliday, site_b_Open, site_b_Promo, site_b_SchoolHoliday]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_en_new_sensitivity
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [demand]
+  known_dynamic_columns: [temperature]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_en_price_responsive
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [demand]
+  known_dynamic_columns: [tariff, temperature]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_en_retrofit_relation
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [demand]
+  known_dynamic_columns: [temperature]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_epf_de_1H
+  horizon: 24
+  num_windows: 1
+  seasonality: 24
+  target: [price]
+  known_dynamic_columns: [renewable generation forecast (MW), load forecast (MW)]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_epf_np_1H
+  horizon: 24
+  num_windows: 1
+  seasonality: 24
+  target: [price]
+  known_dynamic_columns: [renewable generation forecast (MW), load forecast (MW)]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_lag_loop
+  horizon: 288
+  num_windows: 1
+  seasonality: 288
+  target: [sensor_a, sensor_b]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_mo_station_redistribution
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [trips_a, trips_b]
+  known_dynamic_columns: [precipitation, temperature, wind_speed]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_mo_station_redistribution_2
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [trips_a, trips_b, trips_c]
+  known_dynamic_columns: [precipitation, temperature, wind_speed]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_mo_transit_disruption
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [trips_a, trips_b]
+  known_dynamic_columns: [precipitation, temperature, wind_speed]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_mo_transit_disruption_2
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [trips_a, trips_b, trips_c]
+  known_dynamic_columns: [precipitation, temperature, wind_speed]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_reroute_favorita
+  horizon: 42
+  num_windows: 1
+  seasonality: 7
+  target: [site_a, site_b, site_c]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_sum_ercot
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [zone_load, system_load]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_wa_regulated_fixed_release
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [discharge]
+  known_dynamic_columns: [precipitation]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_wa_upstream_release_lag
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [discharge]
+  past_dynamic_columns: [gauge_a, gauge_b, gauge_c]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_web_article_merge
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [views_a, views_b]
+  past_dynamic_columns: [views_c]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_web_spillover_lag
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [views_b]
+  past_dynamic_columns: [views_a, views_c]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_wx_front_propagation
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [temperature]
+  past_dynamic_columns: [temp_a, temp_b, temp_c]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S3_wx_pv_array_outage
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [solar_output]
+  known_dynamic_columns: [radiation]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S4_coldstart_favorita
+  horizon: 42
+  num_windows: 1
+  seasonality: 7
+  target: [target]
+  past_dynamic_columns: [analogue]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S4_coldstart_kdd
+  horizon: 96
+  num_windows: 1
+  seasonality: 48
+  target: [target]
+  past_dynamic_columns: [analogue]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S4_coldstart_rossmann
+  horizon: 42
+  num_windows: 1
+  seasonality: 7
+  target: [target]
+  known_dynamic_columns: [Open, Promo, SchoolHoliday]
+  past_dynamic_columns: [analogue]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S4_en_new_meter_analogue
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [zone_demand]
+  past_dynamic_columns: [analogue_demand]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S4_mo_new_station_adoption
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [trips_a]
+  known_dynamic_columns: [precipitation, temperature, wind_speed]
+  past_dynamic_columns: [trips_b]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S4_mo_new_station_adoption_2
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [trips_a]
+  known_dynamic_columns: [precipitation, temperature, wind_speed]
+  past_dynamic_columns: [trips_b, trips_c]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S4_mobility_new_dock_1H
+  horizon: 168
+  num_windows: 1
+  seasonality: 168
+  target: [trips]
+  known_dynamic_columns: [temp_c, precip_mm]
+  past_dynamic_columns: [trips_nb1, trips_nb2]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S4_wa_new_gauge_drainage
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [discharge]
+  past_dynamic_columns: [gauge_a, gauge_b, gauge_c]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S4_water_upstream_lag_short_record_1H
+  horizon: 48
+  num_windows: 1
+  seasonality: 24
+  target: [flow_down]
+  past_dynamic_columns: [flow_up]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S4_web_new_article
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [views_a]
+  past_dynamic_columns: [views_b, views_c]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S4_wx_new_pv_array
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [solar_output]
+  known_dynamic_columns: [radiation]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S4_wx_new_station_lapse
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [temperature]
+  past_dynamic_columns: [temp_a, temp_b, temp_c]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S5_en_telemetry_fault
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [demand]
+  known_dynamic_columns: [temperature]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S5_episode_ercot
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S5_episode_favorita
+  horizon: 42
+  num_windows: 1
+  seasonality: 7
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S5_episode_loop
+  horizon: 288
+  num_windows: 1
+  seasonality: 288
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S5_episode_rohlik
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S5_episode_rossmann
+  horizon: 42
+  num_windows: 1
+  seasonality: 7
+  target: [target]
+  known_dynamic_columns: [Open, Promo, SchoolHoliday]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S5_fault_ercot
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S5_fault_favorita
+  horizon: 42
+  num_windows: 1
+  seasonality: 7
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S5_fault_kdd
+  horizon: 96
+  num_windows: 1
+  seasonality: 48
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S5_fault_loop
+  horizon: 288
+  num_windows: 1
+  seasonality: 288
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S5_fault_rossmann
+  horizon: 42
+  num_windows: 1
+  seasonality: 7
+  target: [target]
+  known_dynamic_columns: [Open, Promo, SchoolHoliday]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S5_mo_station_reopening
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [trips]
+  known_dynamic_columns: [precipitation, temperature, wind_speed]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S5_wa_drawdown_ends
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [discharge]
+  known_dynamic_columns: [precipitation]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S5_wa_ice_affected_record
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [discharge]
+  known_dynamic_columns: [precipitation]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S5_web_bot_traffic
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [views]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S5_web_one_off_spike
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [views]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S5_wx_sensor_bias
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [temperature]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S6_cap_kdd
+  horizon: 96
+  num_windows: 1
+  seasonality: 48
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S6_cap_loop
+  horizon: 288
+  num_windows: 1
+  seasonality: 288
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S6_cap_rohlik
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S6_en_conservation_target
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [demand]
+  known_dynamic_columns: [temperature]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S6_en_heat_threshold_shed
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [demand]
+  known_dynamic_columns: [temperature]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S6_en_price_curtailment
+  horizon: 24
+  num_windows: 1
+  seasonality: 24
+  target: [demand]
+  known_dynamic_columns: [price]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S6_mo_dock_capacity
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [trips]
+  known_dynamic_columns: [precipitation, temperature, wind_speed]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S6_mo_weather_suspension
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [trips]
+  known_dynamic_columns: [precipitation, temperature, wind_speed]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S6_target_entsoe
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S6_target_ercot
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S6_wa_flood_release_cap
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [discharge]
+  known_dynamic_columns: [precipitation]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S6_wa_min_flow_floor
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [discharge]
+  known_dynamic_columns: [precipitation]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S6_wx_pv_clipping
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [solar_output]
+  known_dynamic_columns: [radiation]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S6_wx_wind_cutout
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [wind_output]
+  known_dynamic_columns: [wind_speed]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S7_air_holiday_distractor_1D
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [travelers]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S7_civic_heat_season_end_distractor_1D
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [bronx_requests, brooklyn_requests, manhattan_requests, queens_requests]
+  past_dynamic_columns: [tmin_c, tmax_c]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S7_en_restraint_covariate
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [demand]
+  known_dynamic_columns: [temperature]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S7_energy_observance_distractor_1H
+  horizon: 168
+  num_windows: 1
+  seasonality: 168
+  target: [demand_mw]
+  known_dynamic_columns: [temp_c]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S7_entsoe_foreign_holiday_1H
+  horizon: 48
+  num_windows: 1
+  seasonality: 24
+  target: [load]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S7_mo_restraint_other_station
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [trips]
+  known_dynamic_columns: [precipitation, temperature, wind_speed]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S7_mobility_ballpark_distractor_1H
+  horizon: 168
+  num_windows: 1
+  seasonality: 168
+  target: [trips]
+  known_dynamic_columns: [temp_c, precip_mm]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S7_restraint_entsoe
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S7_restraint_ercot
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S7_restraint_favorita
+  horizon: 42
+  num_windows: 1
+  seasonality: 7
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S7_restraint_loop
+  horizon: 288
+  num_windows: 1
+  seasonality: 288
+  target: [target]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S7_restraint_rossmann
+  horizon: 42
+  num_windows: 1
+  seasonality: 7
+  target: [target]
+  known_dynamic_columns: [Open, Promo, SchoolHoliday]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S7_transit_ballpark_distractor_1H
+  horizon: 168
+  num_windows: 1
+  seasonality: 168
+  target: [entries]
+  known_dynamic_columns: [temp_c, precip_mm]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S7_transit_observance_distractor_1D
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [subway, bus, lirr, mnr]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S7_wa_restraint_downstream
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [discharge]
+  known_dynamic_columns: [precipitation]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S7_web_adjacent_event_distractor_D
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [views_article]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S7_web_restraint_namesake
+  horizon: 28
+  num_windows: 1
+  seasonality: 7
+  target: [views]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+- dataset_path: autogluon/fev_text_datasets
+  dataset_config: S7_wx_restraint_expired
+  horizon: 168
+  num_windows: 1
+  seasonality: 24
+  target: [temperature]
+  static_columns: [text_background, text_context]
+  eval_metric: MQL
+  extra_metrics: [MAE]
+  quantile_levels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]

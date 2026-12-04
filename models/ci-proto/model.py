@@ -66,16 +66,25 @@ def _left_padded(rows: list[np.ndarray], fill: float) -> np.ndarray:
 
 
 class CIProtoModel(fev.ForecastingModel):
-    """CI-Proto, loaded from a Hugging Face repository at a pinned ``revision``."""
+    """CI-Proto, loaded from a Hugging Face repository at a pinned ``revision``.
+
+    ``tta_overrides`` overrides the model's test-time settings. For example,
+    ``{"static_groups": 0, "joint_neighbours": 0, "chunk_joint": 0}`` disables cross-series inference, so that each
+    series is forecast on its own.
+    """
 
     model_name = "ci-proto"
     trained_on_datasets: ClassVar[list[str]] = []
 
     def __init__(
-        self, model_path: str = "ContinuousIntelligence/ci-proto", revision: str | None = None, device: str = "cuda"
+        self,
+        model_path: str = "ContinuousIntelligence/ci-proto",
+        revision: str | None = None,
+        device: str = "cuda",
+        tta_overrides: dict[str, bool | int | float] | None = None,
     ):
         super().__init__()
-        self._model = ci.load_model(model_path, device=device, revision=revision)
+        self._model = ci.load_model(model_path, device=device, revision=revision, tta_overrides=tta_overrides)
         self._model.forecast(torch.sin(torch.arange(512, dtype=torch.float32) / 8)[None], horizon=32)
 
     def _fit_predict(self, task: fev.Task) -> list[datasets.DatasetDict]:
