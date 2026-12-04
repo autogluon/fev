@@ -24,6 +24,7 @@ def parse_args():
     parser.add_argument("-n", "--name", default=None, help="Display name for results (defaults to --model)")
     parser.add_argument("-k", "--model-kwargs", default="{}", help="JSON dict of kwargs passed to model constructor")
     parser.add_argument("-t", "--num-tasks", type=int, default=None, help="Limit number of tasks (for testing)")
+    parser.add_argument("--per-item", action="store_true", help="Also save per-item scores to <name>_items.csv")
     parser.add_argument("-d", "--deps-installed", action="store_true", help=argparse.SUPPRESS)
     return parser.parse_args()
 
@@ -58,7 +59,7 @@ def main():
     tasks = benchmark.tasks[: args.num_tasks]
 
     extra_info = {"model_class": args.model, "model_kwargs": args.model_kwargs}
-    summaries = []
+    summaries, item_scores = [], []
     for task in tqdm(tasks):
         tqdm.write(f"Evaluating {task.task_name}")
         predictions = model.fit_predict(task)
@@ -71,12 +72,21 @@ def main():
             extra_info=extra_info,
         )
         summaries.append(summary)
+        if args.per_item:
+            scores = task.scores_per_item(predictions).rename(columns={task.id_column: "item_id"})
+            scores.insert(0, "task_name", task.task_name)
+            scores.insert(0, "model_name", display_name)
+            item_scores.append(scores)
 
     df = pd.DataFrame(summaries)
     print(df[["model_name", "task_name", "test_error", "inference_time_s"]].to_string())
     output_path = f"{display_name}.csv"
     df.to_csv(output_path, index=False)
     print(f"Saved to {output_path}")
+    if item_scores:
+        items_path = f"{display_name}_items.csv"
+        pd.concat(item_scores, ignore_index=True).to_csv(items_path, index=False)
+        print(f"Saved per-item scores to {items_path}")
     print("To submit to the fev-bench leaderboard, see models/README.md.")
 
 
