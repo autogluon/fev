@@ -29,7 +29,7 @@ chronos-2:
   commercial_use: true
 
 chronos-3-tiny:
-  organization: AWS
+  organization: Amazon
   url: https://huggingface.co/amazon/chronos-3-tiny
   model_type: pretrained
   zero_shot: true
@@ -37,7 +37,7 @@ chronos-3-tiny:
   hidden: true
 
 chronos-3-mini:
-  organization: AWS
+  organization: Amazon
   url: https://huggingface.co/amazon/chronos-3-mini
   model_type: pretrained
   zero_shot: true
@@ -45,7 +45,7 @@ chronos-3-mini:
   hidden: true
 
 chronos-3-small:
-  organization: AWS
+  organization: Amazon
   url: https://huggingface.co/amazon/chronos-3-small
   model_type: pretrained
   zero_shot: true
@@ -53,14 +53,14 @@ chronos-3-small:
   hidden: true
 
 chronos-3-base:
-  organization: AWS
+  organization: Amazon
   url: https://huggingface.co/amazon/chronos-3-base
   model_type: pretrained
   zero_shot: true
   commercial_use: true
 
 chronos-3-large:
-  organization: AWS
+  organization: Amazon
   url: https://huggingface.co/amazon/chronos-3-large
   model_type: pretrained
   zero_shot: true
