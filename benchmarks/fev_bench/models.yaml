@@ -28,6 +28,44 @@ chronos-2:
   zero_shot: true
   commercial_use: true
 
+chronos-3-tiny:
+  organization: AWS
+  url: https://huggingface.co/amazon/chronos-3-tiny
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: true
+  hidden: true
+
+chronos-3-mini:
+  organization: AWS
+  url: https://huggingface.co/amazon/chronos-3-mini
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: true
+  hidden: true
+
+chronos-3-small:
+  organization: AWS
+  url: https://huggingface.co/amazon/chronos-3-small
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: true
+  hidden: true
+
+chronos-3-base:
+  organization: AWS
+  url: https://huggingface.co/amazon/chronos-3-base
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: true
+
+chronos-3-large:
+  organization: AWS
+  url: https://huggingface.co/amazon/chronos-3-large
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: true
+
 citras-fm:
   organization: Hitachi
   url: https://huggingface.co/hitachi-nlp/citras-fm
