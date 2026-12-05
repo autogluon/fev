@@ -526,3 +526,11 @@ tsfm-1-224m:
   zero_shot: true
   commercial_use: false
   display_name: TSFM-1-224M
+
+psk-base:
+  organization: Dartmouth College
+  url: https://github.com/chengjunyan1
+  model_type: system
+  zero_shot: true
+  commercial_use: false
+  display_name: PSK-Base
