@@ -34,7 +34,7 @@ class Chronos3Model(fev.ForecastingModel):
         model_path: str,
         device: str = "cuda",
         dtype: str | None = None,
-        compile: bool = False,
+        compile: bool = True,
         batch_size: int = 128,
         cross_learning: bool = True,
         as_univariate: bool = False,
