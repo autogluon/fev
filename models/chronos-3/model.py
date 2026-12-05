@@ -25,6 +25,9 @@ class Chronos3Model(fev.ForecastingModel):
     ``dtype`` (e.g. "float16") defaults to the pipeline's choice: the checkpoint's dtype on CUDA, float32 otherwise.
     ``predict_kwargs`` are passed to ``predict_fev``; with text, the pipeline forecasts items independently and
     turns off ``symmetric_averaging`` and ``trend_differencing``, whatever is passed.
+
+    The fev-bench results (``benchmarks/fev_bench/results/chronos-3-*.csv``) were run on an AWS g6e instance (one
+    NVIDIA L40S GPU) with torch 2.15.0 and ``compile=True``; inference times depend on this hardware.
     """
 
     model_name = "chronos-3"
