@@ -125,7 +125,7 @@ tabpfn-ts-3:
   commercial_use: false
 
 tafsut-fev:
-  organization: Tafsut-FM (Huawei Fourier Research Center x EURECOM)
+  organization: Tafsut-FM
   url: https://huggingface.co/Tafsut-FM/tafsut-fev
   model_type: pretrained
   zero_shot: true
