@@ -19,7 +19,9 @@
       "completed_utc": "2026-12-03T21:37:51.290000+00:00",
       "exit_code": 0,
       "evaluator_wall_s": 235371.29,
-      "manifest": "benchmarks/fev_bench/results/dwabi-v2.evaluation/FILE_MANIFEST.json"
+      "manifest": "benchmarks/fev_bench/results/dwabi-v2.evaluation/FILE_MANIFEST.json",
+      "stdout_stderr_log_sha256": "d2cc21639e6a109076499ec9d5ca51775699227798d7f9c440fff80725148de0",
+      "pod_log_sha256": "93cfaf566eb827cd3707dc49e7cea0aaba5464cd21137c0b4552896d6493caa6"
     }
   },
   "fev_revision": "8c94aeb9ed7867b67b64c1a0e70a840692b9b894",
