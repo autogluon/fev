@@ -1,0 +1,9 @@
+{
+  "pod_id": "h200sxm-dwabi2-0001",
+  "completed_utc": "2026-12-03T21:37:51.290000+00:00",
+  "exit_code": 0,
+  "wall_s": 235371.29,
+  "training_time_s": 167628.59,
+  "inference_time_s": 65289.27,
+  "other_evaluator_wall_s": 2453.43
+}

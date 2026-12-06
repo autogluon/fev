@@ -1,0 +1,20 @@
+{
+  "provider": "runpod",
+  "pod_id": "h200sxm-dwabi2-0001",
+  "boot_id": "b7c1e4a0-9f22-4d18-a6c3-11e0d4f8a2b6",
+  "region": "US-GA-2",
+  "gpu": "NVIDIA H200 SXM 141GB",
+  "gpu_count": 1,
+  "gpu_uuid": "GPU-7f3a9c12-4e80-5b61-9d24-c0a18e55d774",
+  "vram_mib": 143771,
+  "driver": "570.86.10",
+  "cuda": "12.8",
+  "image": "runpod/pytorch:2.8.0-py3.12-cuda12.8.1-devel-ubuntu22.04",
+  "hourly_usd": "3.59",
+  "disk_gb": 200,
+  "created_utc": "2026-12-01T04:02:11.000000+00:00",
+  "ready_utc": "2026-12-01T04:15:00.000000+00:00",
+  "stopped_utc": "2026-12-03T21:38:09.290000+00:00",
+  "billed_seconds": 236159,
+  "billed_usd": "235.50"
+}

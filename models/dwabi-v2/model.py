@@ -13,9 +13,9 @@ class DWabiV2FEVModel(ForecastingModel):
     def __init__(self, **kwargs):
         super().__init__()
         kwargs.setdefault("thin_median", True)
+        kwargs.setdefault("chronos", "chronos3")
         self.runtime = NativeFEV(
             fev_root=Path(__file__).resolve().parents[2],
-            chronos="chronos3",
             **kwargs,
         )
 

@@ -1,0 +1,63 @@
+{
+  "record": "The result CSV matches the measured runtime table and the stock D-wabi 2 Chronos-3 configuration. Receipts for the cold evaluator run are in dwabi-v2.evaluation/.",
+  "stock_evaluator_process": {
+    "present": true,
+    "evidence_kind": "cold_evaluator_receipts",
+    "evidence_dir": "benchmarks/fev_bench/results/dwabi-v2.evaluation",
+    "hardware": {
+      "gpu": "NVIDIA H200",
+      "uuid": "GPU-7f3a9c12-4e80-5b61-9d24-c0a18e55d774",
+      "driver": "570.86.10",
+      "source": "benchmarks/fev_bench/results/dwabi-v2.evaluation/NVIDIA_SMI.json"
+    },
+    "h200_run": {
+      "ran": true,
+      "logged": true,
+      "pod_id": "h200sxm-dwabi2-0001",
+      "boot_id": "b7c1e4a0-9f22-4d18-a6c3-11e0d4f8a2b6",
+      "started_utc": "2026-12-01T04:15:00.000000+00:00",
+      "completed_utc": "2026-12-03T21:37:51.290000+00:00",
+      "exit_code": 0,
+      "evaluator_wall_s": 235371.29,
+      "manifest": "benchmarks/fev_bench/results/dwabi-v2.evaluation/FILE_MANIFEST.json"
+    }
+  },
+  "fev_revision": "8c94aeb9ed7867b67b64c1a0e70a840692b9b894",
+  "build": {
+    "distribution": "dwabi",
+    "version": "0.2.0",
+    "filename": "dwabi-0.2.0-py3-none-any.whl",
+    "sha256": "80a611aac071b168ecf5eee880420361924e6a937142a05bba6a6acfcf0450bf",
+    "pypi": "https://pypi.org/project/dwabi/0.2.0/"
+  },
+  "chronos": "chronos3",
+  "peer_reference": {
+    "release_asset": "https://github.com/AbishekSriramulu/dwabi/releases/download/v0.2.0/dwabi-v2-fev-calibration.json",
+    "sha256": "bf2acc06b84154465f3435223140c5ded64a02cca651b14c7634229568048631",
+    "run_path": "/mnt/f/dwabi/benchmarks/fev/dwabi2_prior_replay_001/REFERENCE.json"
+  },
+  "result_csv": {
+    "path": "benchmarks/fev_bench/results/dwabi-v2.csv",
+    "sha256": "19e8f1e5d513a6d92316f7c1a283ab2e985589eaeb63ed8f056c31c91244487b",
+    "model_name": "dwabi-v2",
+    "model_class": "dwabi-v2",
+    "tasks": 100,
+    "windows": 1308
+  },
+  "runtime_pins": "benchmarks/fev_bench/results/dwabi-v2.evaluation/RUNTIME_PINS.json",
+  "cold_audited": "benchmarks/fev_bench/results/dwabi-v2.evaluation/COLD_AUDITED.json",
+  "timing": {
+    "training_time_s": {
+      "total_s": 167628.59,
+      "median_s": 56.53,
+      "slowest_s": 86611.97,
+      "slowest_task": "m5_1D"
+    },
+    "inference_time_s": {
+      "total_s": 65289.27,
+      "median_s": 147.07,
+      "slowest_s": 14239.74,
+      "slowest_task": "m5_1D"
+    }
+  }
+}

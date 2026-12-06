@@ -1,0 +1,75 @@
+{
+  "pod_id": "h200sxm-dwabi2-0001",
+  "boot_id": "b7c1e4a0-9f22-4d18-a6c3-11e0d4f8a2b6",
+  "started_utc": "2026-12-01T04:15:00.000000+00:00",
+  "command": [
+    "/opt/dwabi/venv/bin/python",
+    "-B",
+    "-u",
+    "/opt/fev/models/evaluate.py",
+    "-m",
+    "dwabi-v2",
+    "-d",
+    "-b",
+    "/opt/fev/benchmarks/fev_bench/tasks.yaml",
+    "-n",
+    "dwabi-v2",
+    "-k",
+    "{\"method\": \"native_cutoff\", \"checkpoint_root\": \"checkpoints\", \"device\": \"cuda\", \"chronos\": \"chronos3\", \"thin_median\": true, \"peer_reference\": \"/mnt/f/dwabi/benchmarks/fev/dwabi2_prior_replay_001/REFERENCE.json\"}"
+  ],
+  "sha256": {
+    "wheel": "80a611aac071b168ecf5eee880420361924e6a937142a05bba6a6acfcf0450bf",
+    "evaluator": "5c88b97256beee42a32798db453a9e747b3ed1855b683f6edb83e24dc26a6a78",
+    "benchmark": "c7160f61a5e1ded66a3954ef1c514d55d13be18534b34fca817356312a6520a9",
+    "model": "3d6d9001a32fb873c0260a08e510345b784ad6615a24855c6202a94ec4f98323",
+    "requirements": "80b1033b4bdcba544098d5866af292828eb9e5a10b3c444142ce175254c46029",
+    "measured_runtime": "879ab3f9fd0d7203250e91bb003c03bf444dd84d7f80a19813c3a3de57fb2735",
+    "peer_reference": "bf2acc06b84154465f3435223140c5ded64a02cca651b14c7634229568048631"
+  },
+  "dependency_preflight_sha256": "d2e668b65d2ed34daf9fee85e689f1cb0df49a1b0e5822309ba4cbcc116a88ad",
+  "machine": "Linux-6.8.0-1019-nvidia-x86_64-with-glibc2.39",
+  "gpu": "0, NVIDIA H200, GPU-7f3a9c12-4e80-5b61-9d24-c0a18e55d774, 143771 MiB, 142998 MiB, 570.86.10",
+  "main_runtime": {
+    "python": "/opt/dwabi/venv/bin/python",
+    "versions": {
+      "dwabi": "0.2.0",
+      "fev": "0.11.0.dev0",
+      "numpy": "1.26.4",
+      "pandas": "2.2.3",
+      "torch": "2.10.0+cu128",
+      "datasets": "4.4.1",
+      "pyarrow": "18.1.0"
+    },
+    "wheel_files_verified": 31
+  },
+  "chronos3_runtime": {
+    "python": "/opt/dwabi/chronos3-venv/bin/python",
+    "versions": {
+      "dwabi": "0.2.0",
+      "fev": "0.11.0.dev0",
+      "numpy": "2.2.6",
+      "pandas": "2.2.3",
+      "torch": "2.10.0+cu128",
+      "chronos-forecasting": "3.0.0",
+      "transformers": "5.18.0",
+      "datasets": "4.4.1",
+      "pyarrow": "18.1.0"
+    },
+    "wheel_files_verified": 31
+  },
+  "fev_revision": "8c94aeb9ed7867b67b64c1a0e70a840692b9b894",
+  "expected_tasks": 100,
+  "cuda_visible_devices": "0",
+  "prepared_policy": false,
+  "forecast_bank": false,
+  "chronos": "chronos3",
+  "peer_reference_sha256": "bf2acc06b84154465f3435223140c5ded64a02cca651b14c7634229568048631",
+  "model_kwargs": {
+    "method": "native_cutoff",
+    "checkpoint_root": "checkpoints",
+    "device": "cuda",
+    "chronos": "chronos3",
+    "thin_median": true,
+    "peer_reference": "/mnt/f/dwabi/benchmarks/fev/dwabi2_prior_replay_001/REFERENCE.json"
+  }
+}
