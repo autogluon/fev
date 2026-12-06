@@ -1,5 +1,7 @@
 # D-wabi 2 on FEV-Bench
 
+Submitted configuration: Chronos-3 Large in the eight-member pool **plus** the `dwabi==0.2.0` peer-calibrated quantile overlay (reverse-anchor half blend). That is more than replacing Chronos-2 with Chronos-3: the package fits each task from an immutable earlier calibration reference, then applies a frozen per-task overlay that can peer-select a member anchor or blend it 50/50 with the base law when same-task validation support exists. Points, routes and TimeH2O eligibility stay on the native D-wabi axes.
+
 Use `dwabi==0.2.0` with the main and Chronos-3 provider environments. Set `DWABI_CHRONOS3_PYTHON` to the Chronos-3 interpreter and stage the pinned checkpoints under `checkpoints/`. [Environment and checkpoint guide](https://github.com/AbishekSriramulu/dwabi/blob/v0.2.0/docs/FEV.md)
 
 The frozen calibration reference contains aggregate scaled quantile losses and issue and availability times from earlier FEV windows. The forecaster excludes the receiving task’s source family and considers only windows completed before fitting. This asset is for the noncommercial FEV-Bench configuration. [Provider attribution and terms](https://github.com/AbishekSriramulu/dwabi/blob/v0.2.0/docs/FEV.md#checkpoint-attribution)
