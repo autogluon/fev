@@ -25,15 +25,24 @@ List the files changed against `origin/main` (`git diff --name-only origin/main.
 changed results CSVs, their `models.yaml` entries, and the wrapper folder named by `model_class` in the CSV.
 Read the PR description (`gh pr view <pr>`); it usually links the model card, paper and code.
 
-## 2. Run the CI checks
+## 2. Check CI
+
+Never run code from someone else's PR locally (tests, scripts, `uv run`): the PR controls `conftest.py`, the
+tests, and `src/fev`. Read the CI results on GitHub instead:
 
 ```bash
-uv run pytest test/test_fev_bench_submissions.py -q
-uv run python scripts/render_fev_bench_leaderboard.py
+gh pr checks <pr>
+gh run view <run-id> --log   # the `leaderboard` job prints the leaderboard with the new models
 ```
 
-Failing tests are blockers: report them with the assertion message and skip nothing else. Note where the new
-models land on the leaderboard; this is context for the reviewer, not a check.
+- A failing check is a blocker: report the assertion message.
+- If the checks haven't run yet (e.g. awaiting approval), say so and stop.
+- A submission PR has no reason to touch `test/`, `scripts/`, `src/`, `.github/`, or `pyproject.toml`. If it
+  does, report it as a blocker, since passing CI then proves nothing.
+- On your own branch (no PR yet), run `uv run pytest test/test_fev_bench_submissions.py -q` and
+  `uv run python scripts/render_fev_bench_leaderboard.py` locally instead.
+
+Note where the new models land on the leaderboard; this is context for the reviewer, not a check.
 
 ## 3. Checks
 
@@ -48,9 +57,8 @@ Mark each one ✅ OK, ⚠️ issue, or ❔ couldn't verify (say why, e.g. a gate
    non-commercial terms → `false`).
 3. **`trained_on_datasets` matches the disclosed training data.** Compare it with the training-data list in
    the model card, paper, or tech report against the configs in
-   [autogluon/fev_datasets](https://huggingface.co/datasets/autogluon/fev_datasets). Overlaps flagged by earlier
-   submissions: KDD Cup 2022, M5, Favorita, FRED-MD, ProEnFo GFC12/14/17, ETT, Jena weather. If nothing is
-   disclosed, say so.
+   [autogluon/fev_datasets](https://huggingface.co/datasets/autogluon/fev_datasets). If nothing is disclosed,
+   say so.
 4. **Runtimes cover the whole system.** `training_time_s` must include all per-task fitting, model selection,
    and member forecasts used for calibration. Compare the median `inference_time_s` with models of similar size
    in `benchmarks/fev_bench/results/`. Flag only differences of an order of magnitude or more, or times that are
