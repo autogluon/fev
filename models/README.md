@@ -70,14 +70,14 @@ class MyModel(ForecastingModel):
 
    Keep the wrapper thin: put the model code in a package released on PyPI, pin its exact version
    in `requirements.txt`, and keep `models/<name>/` to a single `model.py` that adapts the package to
-   `ForecastingModel` (a few hundred lines is typically enough). CI rejects any other `.py` or
-   `.json` files in the wrapper folder.
+   `ForecastingModel` (a few hundred lines is typically enough, CI allows at most 500). The wrapper folder may only
+   contain `model.py`, `requirements.txt`, and an optional `README.md`. CI rejects anything else.
 
 4. For pretrained models, set `trained_on_datasets` to the list of dataset configs from `autogluon/fev_datasets` that overlap with the model's training data. Leave empty for models that train from scratch.
 
 ## Submit results to the fev-bench leaderboard
 
-1. Run your model on the full benchmark and save the results as one CSV per model:
+1. Run your model on all tasks of the full benchmark and save the results as one CSV per model:
 
    ```bash
    python models/evaluate.py -m <name> -b benchmarks/fev_bench/tasks.yaml
@@ -102,5 +102,9 @@ class MyModel(ForecastingModel):
    > **Submitting several models from one family?** Keep at most one model per family visible (e.g. if variants differ only in size, pick the one to highlight) and set `hidden: true` for the rest. Two are OK only for major differences (e.g. a thinking mode). Many correlated entries crowd the board and make win rates less meaningful.
 
 3. Open a pull request with `models/<name>/model.py`, `models/<name>/requirements.txt`, your results
-   CSV, and the `models.yaml` entry. CI validates the submission; we then reproduce the results
+   CSV, and the `models.yaml` entry. `results/` holds only results CSVs: link logs, manifests, and
+   other evidence from the PR description instead. CI validates the submission; we then reproduce the results
    independently before they appear on the leaderboard.
+
+   Before opening the PR, you can run the checks we use in review with a coding agent: the
+   [`review-fev-submission`](../.agents/skills/review-fev-submission/SKILL.md) skill.
