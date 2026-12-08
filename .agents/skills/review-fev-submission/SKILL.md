@@ -48,5 +48,7 @@ Don't run the PR's code locally. Failing CI checks are blockers. If the PR touch
 - <what to change, one bullet per ⚠️>
 ```
 
-With `--comment`, show the comment and ask for confirmation, then post it with
+With `--comment`, show the comment and ask for confirmation, then post it. If there are requested changes,
+post it as a review that requests changes, so the PR shows "Changes requested":
+`gh pr review <pr> --request-changes --body-file <file>`. Otherwise post it as a plain comment with
 `gh pr comment <pr> --body-file <file>`.
