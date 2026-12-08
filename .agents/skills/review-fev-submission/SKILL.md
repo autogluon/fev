@@ -33,7 +33,6 @@ Don't run the PR's code locally. Failing CI checks are blockers. If the PR touch
    from Hugging Face at a pinned revision. No per-task settings keyed by task or dataset name, no
    `trust_remote_code=True`.
 6. **`model_name`, `display_name`, `organization` and `url` are correct.**
-7. **The reproduce command in the PR description matches** `model_class` and `model_kwargs` in the CSV.
 
 ## 3. Report
 
