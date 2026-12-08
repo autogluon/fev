@@ -106,5 +106,5 @@ class MyModel(ForecastingModel):
    other evidence from the PR description instead. CI validates the submission; we then reproduce the results
    independently before they appear on the leaderboard.
 
-   Before opening the PR, you can run the checks we use in review with a coding agent: the
-   [`review-fev-submission`](../.agents/skills/review-fev-submission/SKILL.md) skill.
+   Reviewers also go through the [`review-fev-submission`](../.agents/skills/review-fev-submission/SKILL.md)
+   checklist, which you can run on your PR with a coding agent.
