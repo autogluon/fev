@@ -162,6 +162,14 @@ tabpfn-ts-3:
   zero_shot: true
   commercial_use: false
 
+tafsut-fev:
+  organization: Tafsut-FM
+  url: https://huggingface.co/Tafsut-FM/tafsut-fev
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: true
+  display_name: Tafsut-FEV
+
 timeh2o-v1:
   organization: H2O.ai
   url: https://huggingface.co/h2oai/timeh2o-v1
