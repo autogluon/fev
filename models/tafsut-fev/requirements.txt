@@ -1,4 +1,4 @@
 tafsut==0.2.0
-torch==2.7.1
+torch==2.13.0
 numpy==1.26.4
 datasets==3.6.0
