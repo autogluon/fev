@@ -48,8 +48,8 @@ def encode_covariates(past, future, columns, known):
 
 class TafsutFEV(ForecastingModel):
     model_name = "tafsut-fev"
-    # The released backbone and adapter exclude FEV-Bench datasets at their evaluation frequencies.
-    trained_on_datasets = []
+    # Same-frequency BOOM aliases overlap these FEV-Bench datasets.
+    trained_on_datasets = ["boomlet_1062", "boomlet_2187"]
 
     def __init__(
         self,
