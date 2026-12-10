@@ -1,0 +1,36 @@
+{
+  "pod_id": "h200sxm-dwabi2-0001",
+  "csv_sha256": "19e8f1e5d513a6d92316f7c1a283ab2e985589eaeb63ed8f056c31c91244487b",
+  "evaluator_log_sha256": "d2cc21639e6a109076499ec9d5ca51775699227798d7f9c440fff80725148de0",
+  "pod_log_sha256": "93cfaf566eb827cd3707dc49e7cea0aaba5464cd21137c0b4552896d6493caa6",
+  "measured_runtime_sha256": "879ab3f9fd0d7203250e91bb003c03bf444dd84d7f80a19813c3a3de57fb2735",
+  "score_columns": [
+    "test_error",
+    "SQL",
+    "MASE",
+    "WAPE",
+    "WQL"
+  ],
+  "tasks": 100,
+  "windows": 1308,
+  "timing": {
+    "training_time_s": {
+      "total_s": 167628.59,
+      "median_s": 56.53,
+      "slowest_s": 86611.97,
+      "slowest_task": "m5_1D"
+    },
+    "inference_time_s": {
+      "total_s": 65289.27,
+      "median_s": 147.07,
+      "slowest_s": 14239.74,
+      "slowest_task": "m5_1D"
+    }
+  },
+  "evaluator_wall_s": 235371.29,
+  "other_evaluator_wall_s": 2453.43,
+  "scope": "full stock cold evaluation",
+  "chronos": "chronos3",
+  "package": "dwabi==0.2.0",
+  "wheel_sha256": "80a611aac071b168ecf5eee880420361924e6a937142a05bba6a6acfcf0450bf"
+}

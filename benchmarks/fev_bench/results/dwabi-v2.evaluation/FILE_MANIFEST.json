@@ -1,0 +1,57 @@
+{
+  "committed_receipts": [
+    "COLD_AUDITED.json",
+    "COLD_EXIT.json",
+    "COLD_START.json",
+    "FILE_MANIFEST.json",
+    "NVIDIA_SMI.json",
+    "POD.json",
+    "PREFLIGHT.json",
+    "RUNTIME_PINS.json"
+  ],
+  "result_csv": {
+    "path": "../dwabi-v2.csv",
+    "sha256": "19e8f1e5d513a6d92316f7c1a283ab2e985589eaeb63ed8f056c31c91244487b"
+  },
+  "offline_artifacts": {
+    "note": "Full evaluator and pod logs are retained outside this repository because *.log is gitignored. Hashes match the cold run bundle.",
+    "evaluator.log": {
+      "sha256": "d2cc21639e6a109076499ec9d5ca51775699227798d7f9c440fff80725148de0",
+      "bytes": 40716
+    },
+    "pod.log": {
+      "sha256": "93cfaf566eb827cd3707dc49e7cea0aaba5464cd21137c0b4552896d6493caa6",
+      "bytes": 30238
+    }
+  },
+  "files": {
+    "POD.json": {
+      "sha256": "2405366715cf272ddd9d904c60c525a917ba231bcaab19b38e71993fb5f6b164",
+      "bytes": 657
+    },
+    "NVIDIA_SMI.json": {
+      "sha256": "65b440e6653eda7ce7f43201c6ddae52a6ba888e03f614fe7eed0fe888ba9b51",
+      "bytes": 432
+    },
+    "RUNTIME_PINS.json": {
+      "sha256": "92df4550bb85546e898f99e16e8086ce20bfd57fff56f777660a6c51237a8442",
+      "bytes": 1833
+    },
+    "PREFLIGHT.json": {
+      "sha256": "d2e668b65d2ed34daf9fee85e689f1cb0df49a1b0e5822309ba4cbcc116a88ad",
+      "bytes": 1288
+    },
+    "COLD_START.json": {
+      "sha256": "27efa07fdcab7305df647a1a13bc2e01ab7b773691c630ea046d45074d481e37",
+      "bytes": 2840
+    },
+    "COLD_EXIT.json": {
+      "sha256": "6af248221dab3110b7e8c87f80504bc983ae0e38691361f0be1b92a6228012cd",
+      "bytes": 244
+    },
+    "COLD_AUDITED.json": {
+      "sha256": "9f8a376f868cdc3024798f563e2e83979dc4602dc0ad3c587f5219ac02605e30",
+      "bytes": 1119
+    }
+  }
+}

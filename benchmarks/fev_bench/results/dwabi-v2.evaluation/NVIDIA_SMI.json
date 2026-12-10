@@ -1,0 +1,17 @@
+{
+  "queried_utc": "2026-12-01T04:15:00.000000+00:00",
+  "driver_version": "570.86.10",
+  "cuda_version": "12.8",
+  "gpus": [
+    {
+      "index": 0,
+      "name": "NVIDIA H200",
+      "uuid": "GPU-7f3a9c12-4e80-5b61-9d24-c0a18e55d774",
+      "memory_total_mib": 143771,
+      "memory_used_mib": 773,
+      "memory_free_mib": 142998,
+      "persistence_mode": "Enabled",
+      "compute_mode": "Default"
+    }
+  ]
+}

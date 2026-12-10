@@ -1,0 +1,44 @@
+{
+  "PYTHONHASHSEED": "0",
+  "DWABI_FEV_POLICY": null,
+  "prepared_policy": false,
+  "forecast_bank": false,
+  "chronos": "chronos3",
+  "peer_reference": {
+    "path": "/mnt/f/dwabi/benchmarks/fev/dwabi2_prior_replay_001/REFERENCE.json",
+    "sha256": "bf2acc06b84154465f3435223140c5ded64a02cca651b14c7634229568048631"
+  },
+  "main": {
+    "python": "/opt/dwabi/venv/bin/python",
+    "versions": {
+      "dwabi": "0.2.0",
+      "fev": "0.11.0.dev0",
+      "numpy": "1.26.4",
+      "pandas": "2.2.3",
+      "torch": "2.10.0+cu128",
+      "datasets": "4.4.1",
+      "pyarrow": "18.1.0"
+    },
+    "wheel_files_verified": 31
+  },
+  "chronos3_worker": {
+    "python": "/opt/dwabi/chronos3-venv/bin/python",
+    "versions": {
+      "dwabi": "0.2.0",
+      "fev": "0.11.0.dev0",
+      "numpy": "2.2.6",
+      "pandas": "2.2.3",
+      "torch": "2.10.0+cu128",
+      "chronos-forecasting": "3.0.0",
+      "transformers": "5.18.0",
+      "datasets": "4.4.1",
+      "pyarrow": "18.1.0"
+    },
+    "wheel_files_verified": 31
+  },
+  "requirements": "# Install the pinned main provider environment with --no-deps as described\n# in D-wabi's FEV guide. The stock evaluator then runs with -d and a separate\n# Chronos-3 environment configured through DWABI_CHRONOS3_PYTHON.\ndwabi==0.2.0\npandas==2.2.3\ncontinuousintelligence==0.1.0\nh2ofm==0.43.0\ntfc-t0[torch]==0.6.0\ntimecopilot-dd-unit-scaling==0.1.0\ntimecopilot-toto-2==0.1.1\ntimesfm @ git+https://github.com/google-research/timesfm.git@20191171b74f51bfead932b6b8d0c8f515e70f63\ntimestral @ git+https://github.com/mistralai/timestral.git@a534bdbd244d64f3d9d743f46c7bf6fc330ed4ff\ntirex-2==0.1.0",
+  "wheel": {
+    "filename": "dwabi-0.2.0-py3-none-any.whl",
+    "sha256": "80a611aac071b168ecf5eee880420361924e6a937142a05bba6a6acfcf0450bf"
+  }
+}

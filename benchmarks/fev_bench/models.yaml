@@ -461,6 +461,14 @@ dwabi:
   zero_shot: false
   commercial_use: false
 
+dwabi-v2:
+  organization: RabbitHawk
+  display_name: D-wabi 2
+  url: https://github.com/AbishekSriramulu/dwabi
+  model_type: system
+  zero_shot: false
+  commercial_use: false
+
 zitra-titan-3_5:
   organization: Zitra
   display_name: Zitra-Titan-3.5
