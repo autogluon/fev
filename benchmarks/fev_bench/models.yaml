@@ -316,6 +316,13 @@ chakrats_api:
   zero_shot: true
   commercial_use: true
 
+axon-retail-pro:
+  organization: zerOm
+  url: https://huggingface.co/zerom-ai/axon-retail-pro
+  model_type: closed-api
+  zero_shot: true
+  commercial_use: false
+
 # --- Task-specific models ------------------------------------------------------------------------
 
 deepar:
