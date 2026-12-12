@@ -1,12 +1,15 @@
-"""fev wrapper for axon-retail-pro, a hosted zero-shot forecasting system from zerOm.
+"""fev wrapper for axon-retail-pro and axon-retail-lite, hosted forecasting systems from zerOm.
 
-axon-retail-pro is served through an API; no weights are distributed. Set AXON_API_KEY (evaluation keys are issued on
+Both are served through an API; no weights are distributed. `tier="retail-pro"` is zero-shot. `tier="retail-lite"` is
+fitted per task: for each window the API adapts its model on that window's own history before the forecast, and reports
+the seconds this took, which the wrapper records as training time. Set AXON_API_KEY (evaluation keys are issued on
 request, see the README beside this file). The wrapper uploads each evaluation window as fev's own pandas tables
 (`fev.convert_input_data`): every item with its targets, past covariates and known covariates. A window is uploaded
 whole and windows are never mixed. The API serves the same system and settings to every caller.
 
-The system supports daily, weekly and monthly series with one target. For any other window the API answers
-"out_of_scope" and the system's forecast is seasonal naive, which this wrapper computes locally.
+Both systems support daily, weekly and monthly series with one target. For any other window the API answers
+"out_of_scope" and the system's forecast is seasonal naive, which this wrapper computes locally (for the fitted tier its
+time is recorded as training time, since the forecast is estimated from the task's own history).
 
 The API runs on a machine that sleeps when idle: the first call may take a few minutes while it wakes.
 """
@@ -117,7 +120,11 @@ class AxonAPIModel(ForecastingModel):
         }
         opened = self._call("POST", "/v1/windows", json.dumps(meta).encode())
         if opened["mode"] == "out_of_scope":
-            return seasonal_naive(window, task)
+            start = time.monotonic()
+            forecast = seasonal_naive(window, task)
+            if opened.get("fitted"):
+                self.training_time += time.monotonic() - start
+            return forecast
         wid = opened["window"]
         past_df, future_df, _ = fev.convert_input_data(window, adapter="pandas", as_univariate=False)
         self._upload(wid, "past", past_df, window.id_column)
@@ -132,6 +139,7 @@ class AxonAPIModel(ForecastingModel):
             time.sleep(self.poll_seconds)
         parts = [pd.read_parquet(io.BytesIO(self._call("GET", f"/v1/windows/{wid}/result/{i}"))) for i in range(status["parts"])]
         self._call("DELETE", f"/v1/windows/{wid}")
+        self.training_time += float(status.get("fit_seconds", 0.0))
         return fev.utils.convert_forecast_df_to_predictions(
             pd.concat(parts, ignore_index=True),
             horizon=window.horizon,
@@ -142,6 +150,7 @@ class AxonAPIModel(ForecastingModel):
     def _fit_predict(self, task: fev.Task) -> list[datasets.DatasetDict]:
         predictions = []
         for window in task.iter_windows():
-            with self._record_inference_time():
-                predictions.append(self._forecast_window(window, task))
+            start, trained = time.monotonic(), self.training_time
+            predictions.append(self._forecast_window(window, task))
+            self.inference_time += (time.monotonic() - start) - (self.training_time - trained)
         return predictions
