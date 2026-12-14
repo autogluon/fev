@@ -317,6 +317,25 @@ def test_if_predictions_are_not_available_for_all_columns_then_error_is_raised()
         task.evaluation_summary(predictions, model_name="naive")
 
 
+def test_when_multivariate_targets_have_different_precisions_then_univariate_conversion_preserves_values(tmp_path):
+    ts = pd.date_range("2026-01-01", periods=5, freq="h").to_numpy()
+    df = pd.DataFrame(
+        {
+            "id": ["A", "B"],
+            "timestamp": [ts, ts],
+            "x": [np.arange(5, dtype="float32"), np.arange(5, 10, dtype="float32")],
+            "y": [np.arange(5) + 0.123456789, np.arange(5) + 0.25],
+        }
+    )
+    df.to_parquet(tmp_path / "data.parquet")
+    task = fev.Task(dataset_path=str(tmp_path / "data.parquet"), horizon=2, target=["x", "y"])
+
+    past, future = fev.convert_input_data(task.get_window(0), adapter="datasets", as_univariate=True)
+
+    assert list(past["id"]) == list(future["id"]) == ["0_A_x", "0_A_y", "1_B_x", "1_B_y"]
+    assert list(past["target"]) == [values[:3].tolist() for row in df.itertuples() for values in (row.x, row.y)]
+
+
 def test_when_converting_multivariate_task_to_univariate_then_sorting_ids_preserves_item_order(tmp_path):
     # "A" < "A_noop", but "A_noop_x" < "A_x", so naive "{id}_{col}" IDs don't sort in the item order
     item_ids = ["A", "A_noop", "B"]

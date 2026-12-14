@@ -332,7 +332,9 @@ def generate_univariate_targets_from_multivariate(
 
     # Interleave target columns: for row i we want [target_0[i], target_1[i], ..., target_D[i]]
     # Stack as [D, N] then transpose+flatten to get [N*D] in interleaved order
-    stacked = pa.concat_arrays([table.column(col).combine_chunks() for col in generate_univariate_targets_from])
+    # Promote compatible target types (e.g. float32 and float64) before interleaving them.
+    target_tables = [pa.table({new_target_column: table.column(col)}) for col in generate_univariate_targets_from]
+    stacked = pa.concat_tables(target_tables, promote_options="permissive").column(new_target_column)
     interleave_idx = np.arange(D * N).reshape(D, N).T.ravel()
     new_columns[new_target_column] = stacked.take(interleave_idx)
 
