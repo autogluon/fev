@@ -329,6 +329,7 @@ axon-retail-lite:
   model_type: closed-api
   zero_shot: false
   commercial_use: false
+  hidden: true
 
 # --- Task-specific models ------------------------------------------------------------------------
 
