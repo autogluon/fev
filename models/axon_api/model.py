@@ -11,6 +11,11 @@ Both systems support daily, weekly and monthly series with one target. For any o
 "out_of_scope" and the system's forecast is seasonal naive, which this wrapper computes locally (for the fitted tier its
 time is recorded as training time, since the forecast is estimated from the task's own history).
 
+Chronos-3 is used under the hood for the evaluated variants: `retail-pro` uses amazon/chronos-3-base (revision
+82143e8cca0640097599f53020829e66423e1f20), frozen and without text; `retail-lite` uses amazon/chronos-3-small (revision
+807c03969daac1d7048aa2af2b7dadcee11d4747), adapted per window. Neither model lists a fev-bench dataset in its training
+data, so `trained_on_datasets` is empty.
+
 The API runs on a machine that sleeps when idle: the first call may take a few minutes while it wakes.
 """
 from __future__ import annotations
