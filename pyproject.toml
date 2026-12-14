@@ -13,7 +13,9 @@ license = { file = "LICENSE" }
 dynamic = ["version"]
 requires-python = ">=3.10"
 dependencies = [
-    "datasets>=2.21,<6.0",
+    "datasets>=2.21,<6.0; python_version < '3.14'",
+    # datasets<4.4 is incompatible with Python 3.14 (pickle._batch_setitems signature change)
+    "datasets>=4.4,<6.0; python_version >= '3.14'",
     "pydantic~=2.0",
     "numpy",
     "scipy",
