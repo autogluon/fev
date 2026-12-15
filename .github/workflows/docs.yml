@@ -20,11 +20,12 @@ jobs:
         fetch-depth: 0
     - uses: actions/setup-python@v4
       with:
-        python-version: '3.11'
+        python-version: '3.13'  # mkdocs-jupyter requires Python>=3.12
     - run: pip install -e . -r docs/requirements.txt
     - run: |
         git config user.name github-actions
         git config user.email github-actions@github.com
     - run: |
-        VERSION=${GITHUB_REF#refs/tags/v}
-        mike deploy --push --update-aliases $VERSION latest
+        VERSION=${GITHUB_REF_NAME#v}  # e.g. 0.11.2
+        MINOR=${VERSION%.*}           # e.g. 0.11: docs are versioned per minor release, patch releases overwrite them
+        mike deploy --push --update-aliases "$MINOR" latest
