@@ -135,10 +135,11 @@ Repositories with datasets in format compatible with `fev`:
 
 If you find this package useful for your research, please consider citing the associated paper(s):
 ```
-@article{shchur2025fev,
+@inproceedings{shchur2026fev,
   title={{fev-bench}: A Realistic Benchmark for Time Series Forecasting},
   author={Shchur, Oleksandr and Ansari, Abdul Fatir and Turkmen, Caner and Stella, Lorenzo and Erickson, Nick and Guerron, Pablo and Bohlke-Schneider, Michael and Wang, Yuyang},
-  year={2025},
+  booktitle={The Fortieth Annual Conference on Neural Information Processing Systems Datasets and Benchmarks Track},
+  year={2026},
   eprint={2509.26468},
   archivePrefix={arXiv},
   primaryClass={cs.LG}
