@@ -12,6 +12,8 @@ jobs:
       id-token: write
     steps:
     - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0  # hatch-vcs needs the tags to compute the version
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
@@ -23,5 +25,11 @@ jobs:
     - name: Build package
       run: |
         python -m build
+    - name: Check that the package version matches the release tag
+      # A PyPI version can't be re-uploaded, so never publish a build with an unexpected version
+      run: |
+        EXPECTED="${GITHUB_REF_NAME#v}"
+        ls dist/
+        test -f "dist/fev-${EXPECTED}.tar.gz" || { echo "::error::Built version does not match tag ${GITHUB_REF_NAME}"; exit 1; }
     - name: Publish to PyPi
       uses: pypa/gh-action-pypi-publish@release/v1

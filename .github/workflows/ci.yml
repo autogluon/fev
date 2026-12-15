@@ -11,35 +11,48 @@ on:
 permissions:
   contents: read
 
+# Cancel superseded runs on PRs; runs on main/schedule each get their own group so none are skipped
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  RUFF_VERSION: "0.17.7"
+
 jobs:
   lint:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Set up uv
-        uses: astral-sh/setup-uv@v5
-        with:
-          python-version: "3.11"
-          enable-cache: true
-      - name: Check formatting
-        run: uvx ruff format --check --diff src test
-      - name: Check imports
-        run: uvx ruff check --select I src test
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Lint with ruff
+        run: uvx ruff@${RUFF_VERSION} check --output-format=github src test scripts
+      - name: Check formatting with ruff
+        run: uvx ruff@${RUFF_VERSION} format --check --diff src test scripts
 
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - uses: actions/checkout@v4
-      - name: Set up uv
-        uses: astral-sh/setup-uv@v5
         with:
-          python-version: "3.11"
+          fetch-depth: 0 # hatch-vcs needs the tags to compute the version recorded in evaluation summaries
+      - name: Set up uv and Python 3.13
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          activate-environment: true
           enable-cache: true
+          cache-dependency-glob: pyproject.toml
+      - name: Cache Hugging Face datasets
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ hashFiles('test/**/*.py', 'examples/**/*.ipynb') }}
+          restore-keys: hf-
       - name: Install dependencies
-        run: |
-          uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          uv pip install ".[test]"
+        run: uv pip install ".[test]" --torch-backend cpu
       - name: Test with pytest
-        run: uv run pytest test
+        run: pytest test

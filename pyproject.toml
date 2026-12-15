@@ -1,6 +1,7 @@
 [tool.ruff]
 line-length = 119
-lint.extend-select = ["I"]
+# Select rules explicitly so that new ruff releases don't change the defaults under us
+lint.select = ["E4", "E7", "E9", "F", "I"]
 lint.isort.known-first-party = ["fev"]
 lint.isort.known-third-party = ["datasets", "numpy", "pandas", "scipy", "yaml"]
 extend-include = ["*.ipynb"]
@@ -11,7 +12,7 @@ name = "fev"
 readme = "README.md"
 license = { file = "LICENSE" }
 dynamic = ["version"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "datasets>=2.21,<6.0; python_version < '3.14'",
     # datasets<4.4 is incompatible with Python 3.14 (pickle._batch_setitems signature change)
@@ -59,7 +60,7 @@ test = [
 ]
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
@@ -72,7 +73,7 @@ exclude = [
 ]
 
 [tool.hatch.version]
-path = "src/fev/__about__.py"
+source = "vcs"  # version comes from the latest vX.Y.Z git tag
 
 [tool.pytest.ini_options]
 # Report the slowest tests to keep the suite fast.
