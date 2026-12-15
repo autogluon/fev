@@ -47,11 +47,11 @@ jobs:
           enable-cache: true
           cache-dependency-glob: pyproject.toml
       - name: Cache Hugging Face datasets
+        # No restore-keys, so datasets that tests no longer use don't accumulate in the cache
         uses: actions/cache@v6
         with:
           path: ~/.cache/huggingface
           key: hf-${{ hashFiles('test/**/*.py', 'examples/**/*.ipynb') }}
-          restore-keys: hf-
       - name: Install dependencies
         run: uv pip install ".[test]" --torch-backend cpu
       - name: Test with pytest

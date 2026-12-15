@@ -10,8 +10,9 @@ permissions:
 
 jobs:
   deploy:
-    # Pre-releases (e.g. v0.11.0rc1) should not overwrite the `latest` docs
-    if: ${{ !contains(github.ref_name, 'rc') }}
+    # Only deploy from release tags (also for manual runs: pick the tag under "Use workflow from").
+    # Pre-releases (e.g. v0.11.0rc1) should not overwrite the `latest` docs.
+    if: ${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, 'rc') }}
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
