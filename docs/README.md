@@ -13,7 +13,7 @@ on top of the project itself (needed so `mkdocstrings` can import `fev`). Run th
 ## Preview locally
 
 ```bash
-uv run --with-requirements docs/requirements.txt mkdocs serve
+uv run -p 3.13 --with-requirements docs/requirements.txt mkdocs serve
 ```
 
 Opens a live-reloading preview at http://127.0.0.1:8000.
@@ -21,16 +21,18 @@ Opens a live-reloading preview at http://127.0.0.1:8000.
 ## Build only (no deploy)
 
 ```bash
-uv run --with-requirements docs/requirements.txt mkdocs build
+uv run -p 3.13 --with-requirements docs/requirements.txt mkdocs build
 ```
 
 Outputs the static site to `site/`.
 
 ## Deploy manually
 
-`mike` pushes the built site to the `gh-pages` branch. Replace `X.Y.Z` with the released version
-(matching the `vX.Y.Z` tag), which also updates the `latest` alias:
+`mike` pushes the built site to the `gh-pages` branch. Docs are versioned per minor release (`X.Y`, e.g. `0.11`),
+so a patch release overwrites its minor version's docs. Check out the release tag first; this also updates the
+`latest` alias:
 
 ```bash
-uv run --with-requirements docs/requirements.txt mike deploy --push --update-aliases X.Y.Z latest
+git checkout vX.Y.Z
+uv run -p 3.13 --with-requirements docs/requirements.txt mike deploy --push --update-aliases X.Y latest
 ```
