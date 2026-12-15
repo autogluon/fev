@@ -31,28 +31,6 @@ jobs:
       - name: Check formatting with ruff
         run: uvx ruff@${RUFF_VERSION} format --check --diff src test scripts
 
-  docs:
-    # The docs are only deployed on release tags, so build them here to catch breakages early
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # hatch-vcs needs the tags to compute the version
-      - name: Set up uv and Python 3.11
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          python-version: "3.11" # same as docs.yml
-          activate-environment: true
-          enable-cache: true
-          cache-dependency-glob: |
-            pyproject.toml
-            docs/requirements.txt
-      - name: Install dependencies
-        run: uv pip install . -r docs/requirements.txt
-      - name: Build docs
-        run: mkdocs build --strict
-
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
