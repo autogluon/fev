@@ -6,6 +6,32 @@
 
 # --- Pretrained models ---------------------------------------------------------------------------
 
+axiomorph-chronos-bolt-148m-v1:
+  organization: Axiomorph Research
+  url: https://huggingface.co/axiomorph-research/Axiomorph-ChronosBolt-148M-v1
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: true
+  display_name: Axiomorph-ChronosBolt-148M-v1
+
+axiomorph-chronos-bolt-base-v1:
+  organization: Axiomorph Research
+  url: https://huggingface.co/axiomorph-research/Axiomorph-ChronosBolt-Base-v1
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: true
+  display_name: Axiomorph-ChronosBolt-Base-v1
+  hidden: true
+
+axiomorph-chronos-bolt-small-v1:
+  organization: Axiomorph Research
+  url: https://huggingface.co/axiomorph-research/Axiomorph-ChronosBolt-Small-v1
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: true
+  display_name: Axiomorph-ChronosBolt-Small-v1
+  hidden: true
+
 chakrats-os-10m:
   organization: YHat Labs
   url: https://huggingface.co/yhatlabs/ChakraTS-OS-10M
