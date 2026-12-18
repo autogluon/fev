@@ -317,14 +317,14 @@ chakrats_api:
   commercial_use: true
 
 axon-retail-pro:
-  organization: zerOm
+  organization: zerOm AI
   url: https://huggingface.co/zerom-ai/axon-retail-pro
   model_type: closed-api
   zero_shot: true
   commercial_use: false
 
 axon-retail-lite:
-  organization: zerOm
+  organization: zerOm AI
   url: https://huggingface.co/zerom-ai/axon-retail-lite
   model_type: closed-api
   zero_shot: false
