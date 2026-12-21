@@ -44,3 +44,8 @@ seasonal_naive:
   display_name: Seasonal Naive
   organization: "—"
   url: https://nixtlaverse.nixtla.io/statsforecast/
+
+timesfm-3:
+  display_name: TimesFM-3
+  organization: Google
+  url: https://huggingface.co/google/timesfm-3.0-pytorch
