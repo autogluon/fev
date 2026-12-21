@@ -41,7 +41,7 @@ _RETRYABLE_BEDROCK_ERROR_CODES = frozenset(
 QuantileForecast = dict[str, dict[str, np.ndarray]]
 
 
-class LLMModel(fev.ForecastingModel):
+class BedrockLLMModel(fev.ForecastingModel):
     """An LLM on Amazon Bedrock as a zero-shot probabilistic forecaster for tasks with text.
 
     Each item is forecast on its own. The prompt holds the task's ``text_*`` static columns, the history of every
@@ -71,7 +71,7 @@ class LLMModel(fev.ForecastingModel):
     without LLM calls. Loading a task saved with other settings raises an error.
     """
 
-    model_name = "llm"
+    model_name = "bedrock-llm"
 
     def __init__(
         self,

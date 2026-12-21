@@ -51,7 +51,7 @@ UNPINNED_REQUIREMENTS_ALLOWLIST = {"flowstate", "sundial", "timesfm-2.5", "times
 # A wrapper adapts a released package to `ForecastingModel`; more than this means model code lives here.
 MAX_WRAPPER_LINES = 500
 # Maintainer wrappers allowed to exceed MAX_WRAPPER_LINES. Do not add new entries.
-LONG_WRAPPER_ALLOWLIST = {"llm"}
+LONG_WRAPPER_ALLOWLIST = {"bedrock-llm"}
 
 # Results files (without .csv) merged before every task was required. Do not add new entries.
 INCOMPLETE_RESULTS_ALLOWLIST = {"autoarima", "autoets", "deepar", "stat_ensemble", "tabpfn-ts"}
