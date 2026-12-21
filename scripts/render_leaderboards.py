@@ -82,17 +82,14 @@ def fev_text() -> str:
     from leaderboard import compute_leaderboard
 
     meta = {k: v for k, v in yaml.safe_load((FEV_TEXT / "models.yaml").read_text()).items() if not v.get("hidden")}
-    items, summaries, name_to_key = [], [], {}
-    for key in meta:
-        items.append(pd.read_csv(FEV_TEXT / "results" / f"{key}_items.csv"))
-        summary = pd.read_csv(FEV_TEXT / "results" / f"{key}.csv")
-        summaries.append(summary)
-        name_to_key[summary["model_name"].iloc[0]] = key
+    # keyed by results file, so two files can never be merged into one leaderboard row
+    items = [pd.read_csv(FEV_TEXT / "results" / f"{key}_items.csv").assign(model_name=key) for key in meta]
+    summaries = [pd.read_csv(FEV_TEXT / "results" / f"{key}.csv").assign(model_name=key) for key in meta]
     items, summaries = pd.concat(items), pd.concat(summaries)
     tables = {}
     for metric, label in [("MQL", "Probabilistic forecast (MQL)"), ("MAE", "Point forecast (MAE)")]:
         lb = compute_leaderboard(items, metric_column=metric, summaries=summaries)
-        m = [meta[name_to_key[name]] for name in lb.index]
+        m = [meta[key] for key in lb.index]
         rows = pd.DataFrame(
             {
                 "Model": [_link(x["display_name"], x["url"]) for x in m],

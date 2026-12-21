@@ -124,7 +124,7 @@ pages of the docs. Submitting to either works the same way.
 
 3. Open a pull request with `models/<name>/model.py`, `models/<name>/requirements.txt`, your results
    files, and the `models.yaml` entry. `results/` holds only results CSVs: link logs, manifests, and
-   other evidence from the PR description instead. CI validates fev-bench submissions; we then reproduce the results
+   other evidence from the PR description instead. CI validates the submission; we then reproduce the results
    independently before they appear on the leaderboard.
 
    Reviewers also go through the [`review-fev-submission`](../.agents/skills/review-fev-submission/SKILL.md)

@@ -1,8 +1,8 @@
 name: Leaderboard preview
 
-# Read-only, no secrets. Prints the leaderboard for benchmarks/ PRs so reviewers can eyeball a
-# submission. Submission *validation* lives in ci.yml (test/test_fev_bench_submissions.py, run on
-# every PR).
+# Read-only, no secrets. Prints the fev-bench leaderboard and renders the docs leaderboards for benchmarks/ PRs so
+# reviewers can eyeball a submission. Submission *validation* lives in ci.yml (test/test_fev_bench_submissions.py and
+# test/test_fev_text_submissions.py, run on every PR).
 on:
   pull_request:
     paths:
@@ -36,3 +36,9 @@ jobs:
         run: |
           uv pip install markdown pymdown-extensions pydantic
           python scripts/render_leaderboards.py --out-dir "$RUNNER_TEMP/leaderboards"
+
+      - name: Upload the rendered leaderboards
+        uses: actions/upload-artifact@v4
+        with:
+          name: leaderboards
+          path: ${{ runner.temp }}/leaderboards

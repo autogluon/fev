@@ -69,12 +69,3 @@ results = pd.concat(pd.read_csv(f"results/{m}_items.csv") for m in models)
 summaries = pd.concat(pd.read_csv(f"results/{m}.csv") for m in models)  # optional: adds the runtime
 compute_leaderboard(results, metric_column="MQL", summaries=summaries)
 ```
-
-**Note on runtime.** The leaderboard's runtime is the total wall-clock time to forecast all items with `models/evaluate.py`,
-per 100 items. It includes every LLM request (translation for Chronos-3, forecasting for the LLM baselines) and
-excludes model loading. Items are processed concurrently: up to 16 parallel Bedrock requests for Claude Opus 5.5, 4
-for Claude Haiku 5.5 (the settings are in each result's `model_kwargs`), and 8 for the Chronos-3 translator (its
-default). Runtimes therefore depend on the concurrency setting and on Bedrock quotas and load at the time of the run.
-They are not directly comparable to the per-series latencies in the [Chronos-3 blog
-post](https://www.amazon.science/blog/introducing-chronos-3-steering-forecasts-with-natural-language), which were
-measured with one request running at a time.

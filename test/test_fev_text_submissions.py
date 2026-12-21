@@ -61,6 +61,16 @@ def test_when_submission_added_then_metadata_matches_results():
         assert not missing, f"models.yaml entry '{stem}' is missing {missing}"
 
 
+def test_when_submission_added_then_model_names_are_unique():
+    names = {stem: pd.read_csv(RESULTS_DIR / f"{stem}.csv")["model_name"].unique().tolist() for stem in STEMS}
+    owners = {}
+    for stem, stem_names in names.items():
+        for name in stem_names:
+            owners.setdefault(name, []).append(stem)
+    duplicates = {name: stems for name, stems in owners.items() if len(stems) > 1}
+    assert not duplicates, f"several results files report the same model_name: {duplicates}"
+
+
 @pytest.mark.parametrize("stem", STEMS)
 def test_when_submission_added_then_summaries_cover_every_task(stem: str, task_names: set[str]):
     summary = pd.read_csv(RESULTS_DIR / f"{stem}.csv")
