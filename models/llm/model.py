@@ -1,7 +1,6 @@
 """LLM forecasting on Amazon Bedrock: direct forecasts and revision of a base model's forecasts with text."""
 
 import dataclasses
-import hashlib
 import importlib.util
 import json
 import logging
@@ -27,9 +26,6 @@ logger = logging.getLogger(__name__)
 _SYSTEM_PROMPT = "You are a useful forecasting assistant."
 _DEFAULT_MAX_CONCURRENT_REQUESTS = 10
 _CHUNKED_MAX_CONCURRENT_REQUESTS = 3
-_RETRYABLE_HTTP_STATUS_CODES = frozenset({429, 500, 502, 503, 504, 529})
-_RETRYABLE_OPENAI_RESPONSE_STATUSES = frozenset({"cancelled"})
-_RETRYABLE_OPENAI_ERROR_CODES = frozenset({"rate_limit_exceeded", "server_error"})
 _RETRYABLE_BEDROCK_ERROR_CODES = frozenset(
     {
         "InternalServerException",
@@ -63,9 +59,8 @@ class LLMModel(fev.ForecastingModel):
       models/>, "kwargs": {...}}``), which the LLM revises. The base model forecasts the task without its
       ``text_*`` columns; its inference time is included.
 
-    Clients: ``"bedrock-converse"`` (Bedrock Converse API) and ``"bedrock-mantle"`` (Bedrock Mantle: the
-    OpenAI-compatible Responses API, or Anthropic Messages for ``anthropic.*`` model ids). Credentials come from
-    boto3's default chain or from ``session``, a ``boto3.Session``. Items of a window are forecast with up to
+    Requests go through the Bedrock Converse API (``client_type="bedrock-converse"``). Credentials come from boto3's
+    default chain or from ``session``, a ``boto3.Session``. Items of a window are forecast with up to
     ``max_concurrent_requests`` requests in flight (default: 10, or 3 when replies are split).
 
     With ``responses_dir``, each item's LLM replies and final forecast are saved to
@@ -79,7 +74,7 @@ class LLMModel(fev.ForecastingModel):
         self,
         model_id: str,
         method: Literal["direct", "direct_revision"] = "direct",
-        client_type: Literal["bedrock-converse", "bedrock-mantle"] = "bedrock-converse",
+        client_type: Literal["bedrock-converse"] = "bedrock-converse",
         region_name: str | None = None,
         temperature: float | None = None,
         max_tokens: int = 4096,
@@ -88,7 +83,6 @@ class LLMModel(fev.ForecastingModel):
         max_context_length: int | None = None,
         request_retries: int = 5,
         request_timeout_s: float = 600.0,
-        reasoning_effort: str | None = None,
         additional_model_request_fields: Mapping | None = None,
         value_precision: int = 6,
         text_columns: Sequence[str] | None = None,
@@ -113,29 +107,16 @@ class LLMModel(fev.ForecastingModel):
             raise ValueError("max_concurrent_requests must be positive")
         if not isinstance(max_item_attempts, int) or max_item_attempts < 1:
             raise ValueError("max_item_attempts must be a positive integer")
-        if client_type == "bedrock-converse":
-            if reasoning_effort is not None:
-                raise ValueError("reasoning_effort is not supported by client_type='bedrock-converse'")
-            client = BedrockConverseClient(
-                model_id,
-                region_name=region_name,
-                request_retries=request_retries,
-                request_timeout_s=request_timeout_s,
-                additional_model_request_fields=additional_model_request_fields,
-                session=session,
-            )
-        elif client_type == "bedrock-mantle":
-            client = BedrockMantleClient(
-                model_id,
-                region_name=region_name,
-                request_retries=request_retries,
-                request_timeout_s=request_timeout_s,
-                reasoning_effort=reasoning_effort,
-                additional_model_request_fields=additional_model_request_fields,
-                session=session,
-            )
-        else:
+        if client_type != "bedrock-converse":
             raise ValueError(f"unsupported client_type: {client_type!r}")
+        client = BedrockConverseClient(
+            model_id,
+            region_name=region_name,
+            request_retries=request_retries,
+            request_timeout_s=request_timeout_s,
+            additional_model_request_fields=additional_model_request_fields,
+            session=session,
+        )
         self.forecaster = DirectQuantileForecaster(
             client,
             temperature=temperature,
@@ -323,7 +304,7 @@ class DirectQuantileForecaster:
 
     def __init__(
         self,
-        client: "BedrockConverseClient | BedrockMantleClient",
+        client: "BedrockConverseClient",
         *,
         temperature: float | None = None,
         max_tokens: int = 4096,
@@ -891,175 +872,6 @@ class BedrockConverseClient:
         return text
 
 
-class BedrockMantleClient:
-    """Amazon Bedrock Mantle: the Anthropic Messages API for ``anthropic.*`` model ids, else the OpenAI-compatible
-    Responses API. Requests are signed directly, so hop-by-hop headers never enter the SigV4 signature."""
-
-    def __init__(
-        self,
-        model_id: str,
-        *,
-        region_name: str | None = None,
-        request_retries: int = 5,
-        request_timeout_s: float = 600.0,
-        reasoning_effort: str | None = None,
-        additional_model_request_fields: Mapping | None = None,
-        session: "boto3.Session | None" = None,
-    ):
-        if not model_id:
-            raise ValueError("model_id must be non-empty")
-        if request_retries < 1:
-            raise ValueError("request_retries must be at least 1")
-        if request_timeout_s <= 0:
-            raise ValueError("request_timeout_s must be positive")
-        self.api_format = "anthropic-messages" if model_id.startswith("anthropic.") else "openai-responses"
-        if reasoning_effort is not None and self.api_format != "openai-responses":
-            raise ValueError("reasoning_effort is only supported by the OpenAI Responses API")
-        self.model_id = model_id
-        self.region_name = region_name
-        self.request_retries = request_retries
-        self.request_timeout_s = request_timeout_s
-        self.reasoning_effort = reasoning_effort
-        self.additional_model_request_fields = (
-            dict(additional_model_request_fields) if additional_model_request_fields is not None else None
-        )
-        self._boto_session = session
-        self._session = None
-        self._lock = Lock()
-
-    def _get_sessions(self):
-        if self._session is None:
-            with self._lock:
-                if self._session is None:
-                    import boto3
-                    import requests
-
-                    if self._boto_session is None:
-                        self._boto_session = boto3.Session(region_name=self.region_name)
-                    self._session = requests.Session()
-        return self._session, self._boto_session
-
-    def _signed_headers(self, *, url: str, body: bytes, region: str, additional_headers: Mapping[str, str] | None):
-        from botocore.auth import SigV4Auth
-        from botocore.awsrequest import AWSRequest
-
-        credentials = self._get_sessions()[1].get_credentials()
-        if credentials is None:
-            raise ValueError("AWS credentials are unavailable for Bedrock Mantle")
-        headers = {
-            "Accept": "application/json",
-            "Content-Type": "application/json",
-            "X-Amz-Content-SHA256": hashlib.sha256(body).hexdigest(),
-            **(additional_headers or {}),
-        }
-        request = AWSRequest(method="POST", url=url, data=body, headers=headers)
-        SigV4Auth(credentials.get_frozen_credentials(), "bedrock-mantle", region).add_auth(request)
-        return dict(request.headers.items())
-
-    def generate(self, *, system_prompt: str, user_prompt: str, max_tokens: int, temperature: float | None) -> str:
-        from requests.exceptions import ConnectionError as RequestsConnectionError
-        from requests.exceptions import Timeout
-
-        session, boto_session = self._get_sessions()
-        region = self.region_name or boto_session.region_name
-        if not region:
-            raise ValueError("region_name must be set or available from the AWS configuration")
-        if self.api_format == "anthropic-messages":
-            url = f"https://bedrock-mantle.{region}.api.aws/anthropic/v1/messages"
-            payload = {
-                "model": self.model_id,
-                "system": system_prompt,
-                "messages": [{"role": "user", "content": user_prompt}],
-                "max_tokens": max_tokens,
-            }
-            additional_headers = {"anthropic-version": "2023-06-01"}
-        else:
-            url = f"https://bedrock-mantle.{region}.api.aws/openai/v1/responses"
-            payload = {
-                "model": self.model_id,
-                "instructions": system_prompt,
-                "input": user_prompt,
-                "max_output_tokens": max_tokens,
-                "store": False,
-            }
-            if self.reasoning_effort is not None:
-                payload["reasoning"] = {"effort": self.reasoning_effort}
-            additional_headers = None
-        if temperature is not None:
-            payload["temperature"] = temperature
-        if self.additional_model_request_fields is not None:
-            conflicts = sorted(set(payload) & set(self.additional_model_request_fields))
-            if conflicts:
-                raise ValueError(f"additional_model_request_fields cannot override request fields: {conflicts}")
-            payload.update(self.additional_model_request_fields)
-
-        body = json.dumps(payload, allow_nan=False, separators=(",", ":")).encode()
-        response = None
-        for attempt in range(self.request_retries):
-            try:
-                response = session.post(
-                    url,
-                    data=body,
-                    headers=self._signed_headers(
-                        url=url, body=body, region=region, additional_headers=additional_headers
-                    ),
-                    timeout=self.request_timeout_s,
-                )
-            except (RequestsConnectionError, Timeout) as error:
-                if attempt + 1 == self.request_retries:
-                    raise RetryableLLMError("Bedrock Mantle request failed after retries") from error
-                _sleep_before_retry(attempt)
-                continue
-            if response.status_code in _RETRYABLE_HTTP_STATUS_CODES:
-                if attempt + 1 < self.request_retries:
-                    _sleep_before_retry(attempt, response=response)
-                    continue
-                break
-            if response.status_code >= 400:
-                break
-
-            result = response.json()
-            if self.api_format == "anthropic-messages":
-                blocks = result.get("content", [])
-                text = "\n".join(b["text"] for b in blocks if b.get("type") == "text" and b.get("text"))
-            else:
-                blocks = [
-                    content
-                    for output in result.get("output", [])
-                    if output.get("type") == "message"
-                    for content in output.get("content", [])
-                ]
-                text = "\n".join(c["text"] for c in blocks if c.get("type") == "output_text" and c.get("text"))
-            if text:
-                return text
-
-            block_types = sorted({block.get("type", "unknown") for block in blocks})
-            stop_reason = result.get("stop_reason") or result.get("status")
-            error = result.get("error")
-            error_code = error.get("code") if isinstance(error, Mapping) else None
-            if self.api_format == "openai-responses" and (
-                stop_reason in _RETRYABLE_OPENAI_RESPONSE_STATUSES
-                or (stop_reason == "failed" and error_code in _RETRYABLE_OPENAI_ERROR_CODES)
-            ):
-                if attempt + 1 < self.request_retries:
-                    _sleep_before_retry(attempt, response=response)
-                    continue
-                raise RetryableLLMError(
-                    f"Bedrock Mantle response remained {stop_reason!r} after {self.request_retries} attempts"
-                )
-            raise IncompleteLLMResponseError(
-                "Bedrock response did not contain output text "
-                f"(stopReason={stop_reason!r}, errorCode={error_code!r}, blockTypes={block_types})"
-            )
-
-        assert response is not None
-        if response.status_code in _RETRYABLE_HTTP_STATUS_CODES:
-            raise RetryableLLMError(
-                f"Bedrock Mantle request failed after retries ({response.status_code}): {response.text[:2000]}"
-            )
-        raise RuntimeError(f"Bedrock Mantle request failed ({response.status_code}): {response.text[:2000]}")
-
-
 def _is_retryable_bedrock_error(error: Exception) -> bool:
     from botocore.exceptions import (
         ClientError,
@@ -1074,14 +886,3 @@ def _is_retryable_bedrock_error(error: Exception) -> bool:
         code = error.response.get("Error", {}).get("Code")
         return status == 429 or (status is not None and status >= 500) or code in _RETRYABLE_BEDROCK_ERROR_CODES
     return isinstance(error, (ConnectionClosedError, ConnectTimeoutError, EndpointConnectionError, ReadTimeoutError))
-
-
-def _sleep_before_retry(attempt: int, *, response=None) -> None:
-    delay = min(2**attempt, 30)
-    retry_after = getattr(response, "headers", {}).get("Retry-After") if response is not None else None
-    if retry_after is not None:
-        try:
-            delay = max(delay, float(retry_after))
-        except ValueError:
-            pass
-    time.sleep(delay)
