@@ -1,0 +1,3 @@
+-r ../chronos-3/requirements.txt
+boto3==1.45.1
+requests==2.34.2

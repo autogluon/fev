@@ -20,7 +20,8 @@ class Chronos3Model(fev.ForecastingModel):
 
     Bedrock credentials come from boto3's default chain (e.g. ``AWS_PROFILE``), or from ``session``, a
     ``boto3.Session``. Translations are saved to ``translations_dir`` (if given) and loaded from there when they
-    exist. The inference time excludes translation; each task's translation time is saved next to its translations.
+    exist. The inference time includes translation; each task's translation time is saved next to its translations
+    and counted again when they are loaded from there.
 
     ``dtype`` (e.g. "float16") defaults to the pipeline's choice: the checkpoint's dtype on CUDA, float32 otherwise.
     ``predict_kwargs`` are passed to ``predict_fev``; with text, the pipeline forecasts items independently and
@@ -90,7 +91,8 @@ class Chronos3Model(fev.ForecastingModel):
             self._translator = BedrockTranslator(self.translator_model_id, client=client, **kwargs)
         return self._translator
 
-    def _translate(self, task: fev.Task, text_columns: list[str]) -> list:
+    def _translate(self, task: fev.Task, text_columns: list[str]) -> tuple[list, float]:
+        """The translated texts per window and the time it took to translate them."""
         from chronos.chronos3 import ForecastTexts
 
         task_dir = None
@@ -98,7 +100,8 @@ class Chronos3Model(fev.ForecastingModel):
             task_dir = self.translations_dir / task.task_name.replace("/", "__")
             paths = [task_dir / f"window_{i}.json" for i in range(task.num_windows)]
             if all(p.exists() for p in paths):
-                return [ForecastTexts.load(p) for p in paths]
+                info = json.loads((task_dir / "info.json").read_text())
+                return [ForecastTexts.load(p) for p in paths], info["translation_time_s"]
 
         texts = []
         start_time = time.monotonic()
@@ -133,15 +136,15 @@ class Chronos3Model(fev.ForecastingModel):
             for i, window_texts in enumerate(texts):
                 window_texts.save(task_dir / f"window_{i}.json")
             (task_dir / "info.json").write_text(json.dumps({"translation_time_s": translation_time_s}))
-        return texts
+        return texts, translation_time_s
 
     def _fit_predict(self, task: fev.Task) -> list[datasets.DatasetDict]:
         text_columns = [c for c in task.static_columns if c.startswith("text_")]
-        texts = None
+        texts, translation_time_s = None, 0.0
         if text_columns:
             if self.as_univariate:
                 raise ValueError("Text conditioning is not supported with as_univariate=True")
-            texts = self._translate(task, text_columns)
+            texts, translation_time_s = self._translate(task, text_columns)
 
         predictions_per_window, self.inference_time = self._get_pipeline().predict_fev(
             task,
@@ -151,4 +154,5 @@ class Chronos3Model(fev.ForecastingModel):
             texts=texts,
             **self.predict_kwargs,
         )
+        self.inference_time += translation_time_s
         return predictions_per_window
