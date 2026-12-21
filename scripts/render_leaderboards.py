@@ -36,6 +36,20 @@ def _tabs(tables: dict[str, str]) -> str:
     )
 
 
+# Submitted metadata ends up in the docs as HTML, so no character of it may act as Markdown or HTML.
+_SPECIAL = set("\\`*_[]()<>&|!#\"'{}")
+
+
+def _text(value) -> str:
+    return "".join(f"&#{ord(c)};" if c in _SPECIAL else c for c in str(value))
+
+
+def _link(name, url) -> str:
+    if not str(url).startswith(("https://", "http://")):
+        return _text(name)  # no link to anything but a web page
+    return f'<a href="{_text(url)}">{_text(name)}</a>'
+
+
 def _fmt(x: float, digits: int = 1) -> str:
     return "—" if pd.isna(x) else f"{x:.{digits}f}"
 
@@ -52,9 +66,9 @@ def fev_bench() -> str:
         lb = compute_leaderboard(summaries, metric)
         rows = pd.DataFrame(
             {
-                "Model": [f"[{meta[m]['display_name']}]({meta[m]['url']})" for m in lb["model_name"]],
-                "Organization": [meta[m]["organization"] for m in lb["model_name"]],
-                "Type": [meta[m]["model_type"] for m in lb["model_name"]],
+                "Model": [_link(meta[m]["display_name"], meta[m]["url"]) for m in lb["model_name"]],
+                "Organization": [_text(meta[m]["organization"]) for m in lb["model_name"]],
+                "Type": [_text(meta[m]["model_type"]) for m in lb["model_name"]],
                 "Win rate (%)": lb["win_rate"].map(_fmt),
                 "Skill score (%)": lb["skill_score"].map(_fmt),
                 "Median runtime per 100 series (s)": lb["median_e2e_time_s_per100"].map(_fmt),
@@ -81,8 +95,8 @@ def fev_text() -> str:
         m = [meta[name_to_key[name]] for name in lb.index]
         rows = pd.DataFrame(
             {
-                "Model": [f"[{x['display_name']}]({x['url']})" for x in m],
-                "Organization": [x["organization"] for x in m],
+                "Model": [_link(x["display_name"], x["url"]) for x in m],
+                "Organization": [_text(x["organization"]) for x in m],
                 "Win rate (%)": (100 * lb["win_rate"]).map(_fmt).to_numpy(),
                 "Skill score (%)": (100 * lb["skill_score"]).map(_fmt).to_numpy(),
                 "Mean runtime per 100 items (s)": lb["mean_e2e_time_s_per100"].map(lambda x: _fmt(x, 0)).to_numpy(),
