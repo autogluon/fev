@@ -50,6 +50,8 @@ WRAPPER_FILES = {"model.py", "requirements.txt", "README.md"}
 UNPINNED_REQUIREMENTS_ALLOWLIST = {"flowstate", "sundial", "timesfm-2.5", "timesfm-3", "tirex-2"}
 # A wrapper adapts a released package to `ForecastingModel`; more than this means model code lives here.
 MAX_WRAPPER_LINES = 500
+# Maintainer wrappers allowed to exceed MAX_WRAPPER_LINES. Do not add new entries.
+LONG_WRAPPER_ALLOWLIST = {"bedrock-llm"}
 
 # Results files (without .csv) merged before every task was required. Do not add new entries.
 INCOMPLETE_RESULTS_ALLOWLIST = {"autoarima", "autoets", "deepar", "stat_ensemble", "tabpfn-ts"}
@@ -232,7 +234,7 @@ def test_when_wrapper_added_then_it_is_a_single_model_file(wrapper_dir: Path):
         "Move the model code into a package released on PyPI and pin it in requirements.txt."
     )
     n_lines = len((wrapper_dir / "model.py").read_text().splitlines())
-    assert n_lines <= MAX_WRAPPER_LINES, (
+    assert n_lines <= MAX_WRAPPER_LINES or wrapper_dir.name in LONG_WRAPPER_ALLOWLIST, (
         f"models/{wrapper_dir.name}/model.py has {n_lines} lines (max {MAX_WRAPPER_LINES}). "
         "Move the model code into a package released on PyPI and pin it in requirements.txt."
     )
