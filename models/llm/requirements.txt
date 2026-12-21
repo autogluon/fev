@@ -1,2 +1,2 @@
--r ../chronos-3/requirements.txt
+chronos-forecasting[text]==3.0.0
 boto3==1.45.1
