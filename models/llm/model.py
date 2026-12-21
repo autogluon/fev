@@ -5,8 +5,9 @@ import importlib.util
 import json
 import logging
 import math
-import re
+import shutil
 import time
+import urllib.parse
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
 from pathlib import Path
@@ -64,8 +65,10 @@ class LLMModel(fev.ForecastingModel):
     ``max_concurrent_requests`` requests in flight (default: 10, or 3 when replies are split).
 
     With ``responses_dir``, each item's LLM replies and final forecast are saved to
-    ``<responses_dir>/<task>/window_<k>/<item>.json`` and loaded from there when they exist, so an interrupted run
-    resumes and a finished one can be rescored without LLM calls.
+    ``<responses_dir>/<task>/window_<k>/<item>.json``, with the settings and inference time of the task in
+    ``<responses_dir>/<task>/info.json``. Only finished tasks are saved; a rerun loads them, with their inference time,
+    and forecasts every other task from scratch, so an interrupted run resumes and a finished one can be rescored
+    without LLM calls. Loading a task saved with other settings raises an error.
     """
 
     model_name = "llm"
@@ -117,6 +120,8 @@ class LLMModel(fev.ForecastingModel):
             additional_model_request_fields=additional_model_request_fields,
             session=session,
         )
+        self.model_id = model_id
+        self.additional_model_request_fields = additional_model_request_fields
         self.forecaster = DirectQuantileForecaster(
             client,
             temperature=temperature,
@@ -138,24 +143,76 @@ class LLMModel(fev.ForecastingModel):
 
     def _fit_predict(self, task: fev.Task) -> list[datasets.DatasetDict]:
         windows = list(task.iter_windows())
+        if self.responses_dir is None:
+            return self._forecast_task(task, windows, None)
+        task_dir = self.responses_dir / _safe_name(task.task_name)
+        config = self._settings(task)
+        if (task_dir / "info.json").exists():
+            info = json.loads((task_dir / "info.json").read_text())
+            if info["settings"] != config:
+                raise ValueError(f"{task_dir} was saved with other settings: {info['settings']}")
+            predictions = [
+                self._predict_window(task, w, None, task_dir / f"window_{k}") for k, w in enumerate(windows)
+            ]
+            self.inference_time = info["inference_time_s"]
+            return predictions
+        if task_dir.exists():
+            raise ValueError(
+                f"{task_dir} has no info.json, so it is not a finished task; remove it or use another responses_dir"
+            )
+        partial = task_dir.with_name(task_dir.name + ".partial")
+        shutil.rmtree(partial, ignore_errors=True)  # an interrupted attempt at this task
+        predictions = self._forecast_task(task, windows, partial)
+        (partial / "info.json").write_text(json.dumps({"settings": config, "inference_time_s": self.inference_time}))
+        partial.rename(task_dir)
+        return predictions
+
+    def _forecast_task(
+        self, task: fev.Task, windows: list[fev.EvaluationWindow], task_dir: Path | None
+    ) -> list[datasets.DatasetDict]:
         base_forecasts, base_time = [None] * len(windows), 0.0
         if self.method == "direct_revision":
             base_forecasts, base_time = self._base_forecasts(task)
         with self._record_inference_time():
             predictions = [
-                self._predict_window(task, k, window, base)
+                self._predict_window(task, window, base, task_dir / f"window_{k}" if task_dir else None)
                 for k, (window, base) in enumerate(zip(windows, base_forecasts))
             ]
         self.inference_time += base_time
         return predictions
 
+    def _settings(self, task: fev.Task) -> dict:
+        """Everything that determines a task's forecasts or inference time, as saved in its info.json."""
+        f = self.forecaster
+        settings = {
+            "model_id": self.model_id,
+            "method": self.method,
+            "base_model": self.base_model,
+            "additional_model_request_fields": self.additional_model_request_fields,
+            "temperature": f.temperature,
+            "max_tokens": f.max_tokens,
+            "max_format_attempts": f.max_format_attempts,
+            "max_output_values_per_call": f.max_output_values_per_call,
+            "include_names": f.include_names,
+            "max_context_length": self.max_context_length,
+            "value_precision": self.value_precision,
+            "text_columns": self.text_columns,
+            "include_covariates": self.include_covariates,
+            "max_concurrent_requests": self.max_concurrent_requests,
+            "horizon": task.horizon,
+            "num_windows": task.num_windows,
+            "quantile_levels": list(task.quantile_levels),
+        }
+        return json.loads(json.dumps(settings))
+
     def _base_forecasts(self, task: fev.Task) -> tuple[list[QuantileForecast], float]:
         """The base model's forecasts of the task without text, per window as target -> level -> (items, horizon)."""
         if self._base is None:
             name = self.base_model["name"]
-            path = Path(__file__).resolve().parent.parent / name / "model.py"
-            spec = importlib.util.spec_from_file_location(f"models.{name}", path)
-            spec.loader.exec_module(importlib.util.module_from_spec(spec))
+            if name.lower() not in fev.ForecastingModel.list_available_models():
+                path = Path(__file__).resolve().parent.parent / name / "model.py"
+                spec = importlib.util.spec_from_file_location(f"models.{name}", path)
+                spec.loader.exec_module(importlib.util.module_from_spec(spec))
             self._base = fev.ForecastingModel.get_model_cls(name)(**dict(self.base_model.get("kwargs") or {}))
         no_text = [c for c in task.static_columns if not c.startswith("text_")]
         predictions = self._base.fit_predict(dataclasses.replace(task, static_columns=no_text))
@@ -179,8 +236,13 @@ class LLMModel(fev.ForecastingModel):
         return forecasts, self._base.inference_time + self._base.training_time
 
     def _predict_window(
-        self, task: fev.Task, window_index: int, window: fev.EvaluationWindow, base: QuantileForecast | None
+        self,
+        task: fev.Task,
+        window: fev.EvaluationWindow,
+        base: QuantileForecast | None,
+        item_dir: Path | None,
     ) -> datasets.DatasetDict:
+        """Forecast the window's items, saving each to ``item_dir``; items already there are loaded instead."""
         past_data, future_data = window.get_input_data()
         text_columns = _resolve_text_columns(task, self.text_columns)
         items = []
@@ -222,9 +284,7 @@ class LLMModel(fev.ForecastingModel):
                 )
             )
 
-        item_dir = None
-        if self.responses_dir is not None:
-            item_dir = self.responses_dir / _safe_name(task.task_name) / f"window_{window_index}"
+        if item_dir is not None:
             item_dir.mkdir(parents=True, exist_ok=True)
 
         def forecast_item(forecast_input: "ForecastInput") -> QuantileForecast:
@@ -725,7 +785,7 @@ def _repair_quantiles(matrix: np.ndarray, levels: Sequence[float]) -> np.ndarray
 
 
 def _safe_name(name: str) -> str:
-    return re.sub(r"[^A-Za-z0-9._-]", "_", name)
+    return urllib.parse.quote(name, safe="")
 
 
 def _default_concurrency(

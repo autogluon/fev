@@ -99,7 +99,7 @@ class Chronos3Model(fev.ForecastingModel):
         if self.translations_dir is not None:
             task_dir = self.translations_dir / task.task_name.replace("/", "__")
             paths = [task_dir / f"window_{i}.json" for i in range(task.num_windows)]
-            if all(p.exists() for p in paths):
+            if all(p.exists() for p in [*paths, task_dir / "info.json"]):
                 info = json.loads((task_dir / "info.json").read_text())
                 return [ForecastTexts.load(p) for p in paths], info["translation_time_s"]
 
