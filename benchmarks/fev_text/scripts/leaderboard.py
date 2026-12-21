@@ -74,6 +74,7 @@ def compute_leaderboard(
     n_resamples: int | None = None,
     seed: int = 123,
     data: str | None = None,
+    summaries: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """Leaderboard from per-item scores, with the columns of `fev.analysis.leaderboard`.
 
@@ -94,6 +95,9 @@ def compute_leaderboard(
     data : str, optional
         fev-text data to read the item metadata from: Hugging Face repo id or local directory. Defaults to
         `FEV_DATASETS_PREFIX` if set, otherwise the Hugging Face repo.
+    summaries : pd.DataFrame, optional
+        Task summaries (`<model>.csv`) of the same models. If given, adds `mean_e2e_time_s_per100`: the total training
+        and inference time over all tasks, per 100 items.
     """
     log_ratios = _log_ratios(results, metric_column, baseline_model, min_relative_error, max_relative_error)
     meta = load_item_metadata(data or os.environ.get("FEV_DATASETS_PREFIX") or HF_REPO)
@@ -120,5 +124,12 @@ def compute_leaderboard(
         out = out[
             ["win_rate", "win_rate_lower", "win_rate_upper", "skill_score", "skill_score_lower", "skill_score_upper"]
         ]
+
+    if summaries is not None:
+        e2e_time = summaries.groupby("model_name")[["training_time_s", "inference_time_s"]].sum().sum(axis=1)
+        num_items = (
+            results.drop_duplicates(["model_name", "task_name", "item_id", "window"]).groupby("model_name").size()
+        )
+        out["mean_e2e_time_s_per100"] = 100 * e2e_time.reindex(out.index) / num_items.reindex(out.index)
 
     return out.sort_values("win_rate", ascending=False).rename_axis("model_name")

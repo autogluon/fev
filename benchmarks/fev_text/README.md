@@ -43,6 +43,8 @@ The text is in two static columns, `text_background` and `text_context`.
 
 ### Results and leaderboard
 
+The leaderboard is at https://autogluon.github.io/fev/latest/benchmarks/fev-text/.
+
 fev-text is scored per item. Run `models/evaluate.py` with `--per-item`, which also writes `<name>_items.csv`
 (per-item `MQL` and `MAE`). `scripts/leaderboard.py` computes the leaderboard from these files: each item's
 error relative to seasonal naive (clipped to [1/30, 30]), weighted so that every unit (a base window with its counterfactual variants) counts
@@ -62,6 +64,8 @@ import sys; sys.path.append("scripts")
 import pandas as pd
 from leaderboard import compute_leaderboard
 
-results = pd.concat(pd.read_csv(f) for f in ["results/seasonal_naive_items.csv", "results/chronos-2_items.csv"])
-compute_leaderboard(results, metric_column="MQL")
+models = ["seasonal_naive", "chronos-2"]
+results = pd.concat(pd.read_csv(f"results/{m}_items.csv") for m in models)
+summaries = pd.concat(pd.read_csv(f"results/{m}.csv") for m in models)  # optional: adds the runtime
+compute_leaderboard(results, metric_column="MQL", summaries=summaries)
 ```

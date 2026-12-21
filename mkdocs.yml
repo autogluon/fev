@@ -36,6 +36,9 @@ nav:
     - Tasks & Benchmarks: tutorials/03-tasks-and-benchmarks.ipynb
     - Adapters: tutorials/04-adapters.ipynb
     - Models: tutorials/05-add-your-model.ipynb
+  - Benchmarks:
+    - fev-bench: benchmarks/fev-bench.md
+    - fev-text: benchmarks/fev-text.md
   - API Reference:
     - Task: api/task.md
     - EvaluationWindow: api/evaluation-window.md
@@ -44,8 +47,17 @@ nav:
     - Utility methods: api/utilities.md
     - Metrics: api/metrics.md
 
+extra_javascript:
+  - javascripts/leaderboards.js
+
+extra_css:
+  - stylesheets/leaderboards.css
+
 markdown_extensions:
   - pymdownx.highlight
   - pymdownx.superfences
+  - tables
+  - pymdownx.tabbed:
+      alternate_style: true
   - attr_list
   - md_in_html

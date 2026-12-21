@@ -1,0 +1,6 @@
+/* Leaderboard tables use the full width of the page. */
+.fev-leaderboard .md-typeset__table,
+.fev-leaderboard table:not([class]) {
+  display: table;
+  width: 100%;
+}

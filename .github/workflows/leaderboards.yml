@@ -1,0 +1,50 @@
+name: Deploy leaderboards
+
+# Renders the fev-bench and fev-text leaderboards from benchmarks/ on main and publishes them to gh-pages/leaderboards/,
+# where the benchmark pages of every docs version load them (docs/javascripts/leaderboards.js). So every merged
+# submission shows up in the docs without a release. Only gh-pages/leaderboards/ is touched; mike manages the rest.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "benchmarks/**"
+      - "scripts/fev_bench_metadata.py"
+      - "scripts/generate_fev_bench_figures.py"
+      - "scripts/render_leaderboards.py"
+      - ".github/workflows/leaderboards.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write  # pushes the rendered leaderboards to the gh-pages branch
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v4
+      with:
+        python-version: '3.13'
+    - run: pip install -e . -r docs/requirements.txt pydantic pyyaml
+    - name: Render
+      run: python scripts/render_leaderboards.py --out-dir "$RUNNER_TEMP/leaderboards"
+    - name: Publish to gh-pages/leaderboards
+      # gh-pages also receives the versioned docs (docs.yml). If it moved since the fetch, the push is rejected:
+      # start again from the new gh-pages.
+      run: |
+        for attempt in 1 2 3 4 5; do
+          git fetch origin gh-pages
+          rm -rf "$RUNNER_TEMP/gh-pages"; git worktree prune
+          git worktree add --detach "$RUNNER_TEMP/gh-pages" origin/gh-pages
+          cd "$RUNNER_TEMP/gh-pages"
+          rm -rf leaderboards
+          cp -r "$RUNNER_TEMP/leaderboards" leaderboards
+          git add -A leaderboards
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git -c user.name=github-actions -c user.email=github-actions@github.com \
+            commit -m "Deploy leaderboards from ${GITHUB_SHA::7}"
+          if git push origin HEAD:gh-pages; then exit 0; fi
+          cd "$GITHUB_WORKSPACE"; sleep $((attempt * 10))
+        done
+        exit 1
