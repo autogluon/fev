@@ -75,14 +75,32 @@ class MyModel(ForecastingModel):
 
 4. For pretrained models, set `trained_on_datasets` to the list of dataset configs from `autogluon/fev_datasets` that overlap with the model's training data. Leave empty for models that train from scratch.
 
-## Submit results to the fev-bench leaderboard
+## Submit results to a leaderboard
 
-1. Run your model on all tasks of the full benchmark and save the results as one CSV per model:
+fev maintains leaderboards for two benchmarks, [fev-bench](../benchmarks/fev_bench/) and
+[fev-text](../benchmarks/fev_text/), shown on the [Benchmarks](https://autogluon.github.io/fev/latest/benchmarks/fev-bench/)
+pages of the docs. Submitting to either works the same way.
+
+1. Run your model on all tasks of the full benchmark and save the results as one CSV per model.
+
+   fev-bench:
 
    ```bash
    python models/evaluate.py -m <name> -b benchmarks/fev_bench/tasks.yaml
    mv <name>.csv benchmarks/fev_bench/results/<name>.csv
    ```
+
+   fev-text, on the restored data (see [`benchmarks/fev_text/`](../benchmarks/fev_text/README.md#restoring-the-data)),
+   with per-item scores, from which its leaderboard is computed:
+
+   ```bash
+   export FEV_DATASETS_PREFIX=/path/to/fev-text-data/
+   python models/evaluate.py -m <name> -b benchmarks/fev_text/tasks.yaml --per-item
+   mv <name>.csv <name>_items.csv benchmarks/fev_text/results/
+   ```
+
+   Items of a fev-text task can share time ranges and histories, so models must forecast them without learning
+   across items (e.g. `cross_learning: false`).
 
    Every row must report `training_time_s` and `inference_time_s`: wall-clock seconds for the whole
    system on that task, including any per-task fitting, model selection, and member forecasts used
@@ -93,17 +111,20 @@ class MyModel(ForecastingModel):
    Each results file must contain exactly one `model_name`. If your wrapper covers several models
    (e.g. checkpoint sizes), run it once per model with `-n` and save one file for each.
 
-2. Add an entry for your results CSV to [`benchmarks/fev_bench/models.yaml`](../benchmarks/fev_bench/models.yaml).
-   This is what the [leaderboard](https://huggingface.co/spaces/autogluon/fev-leaderboard) displays
-   for your model. The format is defined by `ModelMetadata` in
-   [`scripts/fev_bench_metadata.py`](../scripts/fev_bench_metadata.py).
+2. Add an entry for your results to the benchmark's `models.yaml`. This is what the leaderboard displays for your
+   model.
+   - fev-bench: [`benchmarks/fev_bench/models.yaml`](../benchmarks/fev_bench/models.yaml), in the format defined by
+     `ModelMetadata` in [`scripts/fev_bench_metadata.py`](../scripts/fev_bench_metadata.py). The
+     [interactive leaderboard](https://huggingface.co/spaces/autogluon/fev-leaderboard) shows the same entries.
+   - fev-text: [`benchmarks/fev_text/models.yaml`](../benchmarks/fev_text/models.yaml), with `display_name`,
+     `organization`, `url` and optionally `hidden`.
 
    > [!IMPORTANT]
    > **Submitting several models from one family?** Keep at most one model per family visible (e.g. if variants differ only in size, pick the one to highlight) and set `hidden: true` for the rest. Two are OK only for major differences (e.g. a thinking mode). Many correlated entries crowd the board and make win rates less meaningful.
 
 3. Open a pull request with `models/<name>/model.py`, `models/<name>/requirements.txt`, your results
-   CSV, and the `models.yaml` entry. `results/` holds only results CSVs: link logs, manifests, and
-   other evidence from the PR description instead. CI validates the submission; we then reproduce the results
+   files, and the `models.yaml` entry. `results/` holds only results CSVs: link logs, manifests, and
+   other evidence from the PR description instead. CI validates fev-bench submissions; we then reproduce the results
    independently before they appear on the leaderboard.
 
    Reviewers also go through the [`review-fev-submission`](../.agents/skills/review-fev-submission/SKILL.md)

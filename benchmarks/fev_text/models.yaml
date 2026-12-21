@@ -1,0 +1,46 @@
+# Leaderboard metadata for fev-text. One entry per results file in `results/` (`<name>.csv` and `<name>_items.csv`),
+# keyed by the file name without `.csv`.
+#   display_name  name shown on the leaderboard
+#   organization  who built the model
+#   url           model page
+#   hidden        optional; true leaves the model off the leaderboard
+
+chronos-3:
+  display_name: Chronos-3 (Base), Claude Opus 5.5 translator
+  organization: Amazon
+  url: https://huggingface.co/amazon/chronos-3-base
+
+chronos-3-haiku:
+  display_name: Chronos-3 (Base), Claude Haiku 5.5 translator
+  organization: Amazon
+  url: https://huggingface.co/amazon/chronos-3-base
+
+claude-opus-5.5:
+  display_name: Claude Opus 5.5
+  organization: Anthropic
+  url: https://www.anthropic.com/claude
+
+claude-opus-5.5-revising-chronos-3:
+  display_name: Claude Opus 5.5 revising Chronos-3 (Base)
+  organization: Anthropic, Amazon
+  url: https://www.anthropic.com/claude
+
+claude-haiku-5.5:
+  display_name: Claude Haiku 5.5
+  organization: Anthropic
+  url: https://www.anthropic.com/claude
+
+claude-haiku-5.5-revising-chronos-3:
+  display_name: Claude Haiku 5.5 revising Chronos-3 (Base)
+  organization: Anthropic, Amazon
+  url: https://www.anthropic.com/claude
+
+chronos-2:
+  display_name: Chronos-2
+  organization: Amazon
+  url: https://huggingface.co/amazon/chronos-2
+
+seasonal_naive:
+  display_name: Seasonal Naive
+  organization: "—"
+  url: https://nixtlaverse.nixtla.io/statsforecast/

@@ -31,3 +31,8 @@ jobs:
 
       - name: Print leaderboard
         run: python scripts/render_fev_bench_leaderboard.py
+
+      - name: Render the docs leaderboards
+        run: |
+          uv pip install markdown pymdown-extensions pydantic
+          python scripts/render_leaderboards.py --out-dir "$RUNNER_TEMP/leaderboards"

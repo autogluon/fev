@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write  # mike pushes the built site to the gh-pages branch
 
+concurrency:
+  group: gh-pages  # shared with leaderboards.yml: one writer to gh-pages at a time
+  cancel-in-progress: false
+
 jobs:
   deploy:
     # Only deploy from release tags (also for manual runs: pick the tag under "Use workflow from").
