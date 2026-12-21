@@ -2,50 +2,58 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://autogluon.github.io/fev/0.11/</loc>
-         <lastmod>2026-12-15</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://autogluon.github.io/fev/0.11/api/analysis/</loc>
-         <lastmod>2026-12-15</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://autogluon.github.io/fev/0.11/api/benchmark/</loc>
-         <lastmod>2026-12-15</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://autogluon.github.io/fev/0.11/api/evaluation-window/</loc>
-         <lastmod>2026-12-15</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://autogluon.github.io/fev/0.11/api/metrics/</loc>
-         <lastmod>2026-12-15</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://autogluon.github.io/fev/0.11/api/task/</loc>
-         <lastmod>2026-12-15</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://autogluon.github.io/fev/0.11/api/utilities/</loc>
-         <lastmod>2026-12-15</lastmod>
+         <lastmod>2026-12-21</lastmod>
+    </url>
+    <url>
+         <loc>https://autogluon.github.io/fev/0.11/benchmarks/fev-bench/</loc>
+         <lastmod>2026-12-21</lastmod>
+    </url>
+    <url>
+         <loc>https://autogluon.github.io/fev/0.11/benchmarks/fev-text/</loc>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://autogluon.github.io/fev/0.11/tutorials/01-quickstart/</loc>
-         <lastmod>2026-12-15</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://autogluon.github.io/fev/0.11/tutorials/02-dataset-format/</loc>
-         <lastmod>2026-12-15</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://autogluon.github.io/fev/0.11/tutorials/03-tasks-and-benchmarks/</loc>
-         <lastmod>2026-12-15</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://autogluon.github.io/fev/0.11/tutorials/04-adapters/</loc>
-         <lastmod>2026-12-15</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://autogluon.github.io/fev/0.11/tutorials/05-add-your-model/</loc>
-         <lastmod>2026-12-15</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
 </urlset>
