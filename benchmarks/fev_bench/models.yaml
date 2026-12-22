@@ -6,6 +6,14 @@
 
 # --- Pretrained models ---------------------------------------------------------------------------
 
+axiomorph-chronos-3-base-v1:
+  organization: Axiomorph Research
+  url: https://huggingface.co/axiomorph-research/Axiomorph-Chronos-3-Base-v1
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: true
+  display_name: Axiomorph-Chronos-3-Base-v1
+
 chakrats-os-10m:
   organization: YHat Labs
   url: https://huggingface.co/yhatlabs/ChakraTS-OS-10M
