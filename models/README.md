@@ -81,6 +81,12 @@ fev maintains leaderboards for two benchmarks, [fev-bench](../benchmarks/fev_ben
 [fev-text](../benchmarks/fev_text/), shown on the [Benchmarks](https://autogluon.github.io/fev/latest/benchmarks/fev-bench/)
 pages of the docs. Submitting to either works the same way.
 
+The leaderboards compare distinct general-purpose forecasting methods, so we discourage models tuned for one
+domain. Entries built from existing models (fine-tuned checkpoints, or systems that combine or select between
+models) should be described in a peer-reviewed publication, or score at least 1 SQL point above the best model
+they build on and within 4 points of the leaderboard's best. Name the models your entry builds on in the PR
+description. Maintainers may decline submissions that don't add meaningful information to the leaderboard.
+
 1. Run your model on all tasks of the full benchmark and save the results as one CSV per model.
 
    fev-bench:
