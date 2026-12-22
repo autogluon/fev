@@ -21,18 +21,18 @@ Don't run the PR's code locally. Failing CI checks are blockers. If the PR touch
 
 ## 2. Checks
 
-1. **`model_type` and `zero_shot` match what the model does.**
-   - Combines or routes between several models → `system`.
-   - Fits or selects anything per task → `zero_shot: false`.
-   - Weights not public, or runs behind an API → `closed-api`.
-2. **`commercial_use` matches the license** at `url`.
-3. **`trained_on_datasets` matches the training data** listed in the model card or paper.
-4. **Runtimes cover the whole system.** `training_time_s` includes all per-task fitting and selection.
-   `inference_time_s` is in line with models of similar size in `benchmarks/fev_bench/results/`.
-5. **The wrapper is a thin adapter.** It calls a public package pinned in `requirements.txt` and loads weights
+1. **Metadata matches the model.**
+   - `model_type`: combines or routes between models → `system`; weights not public or behind an API →
+     `closed-api`.
+   - Anything fit or selected per task → `zero_shot: false`, and `training_time_s` includes that time.
+   - `inference_time_s` is in line with models of similar size in `benchmarks/fev_bench/results/`.
+   - `commercial_use` matches the license at `url`, `trained_on_datasets` matches the model card or paper.
+   - `model_name`, `display_name`, `organization` and `url` are correct.
+2. **The wrapper is a thin adapter.** It calls a public package pinned in `requirements.txt` and loads weights
    from Hugging Face at a pinned revision. No per-task settings keyed by task or dataset name, no
    `trust_remote_code=True`.
-6. **`model_name`, `display_name`, `organization` and `url` are correct.**
+3. **The entry meets the acceptance criteria** in `models/README.md`: it is general-purpose, not tuned for one
+   domain. If it builds on existing models, the PR names them and the entry clears the publication or SQL bar.
 
 ## 3. Report
 
@@ -41,8 +41,8 @@ Don't run the PR's code locally. Failing CI checks are blockers. If the PR touch
 
 | # | Check | Result |
 |---|---|---|
-| 1 | Model type / zero-shot | ✅ |
-| 2 | Commercial use | ⚠️ License is CC-BY-NC-4.0, but `commercial_use: true` |
+| 1 | Metadata | ⚠️ License is CC-BY-NC-4.0, but `commercial_use: true` |
+| 2 | Wrapper | ✅ |
 
 **Requested changes**
 - <what to change, one bullet per ⚠️>
