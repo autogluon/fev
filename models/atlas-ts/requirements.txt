@@ -1,0 +1,1 @@
+atlas-ts @ git+https://github.com/paradoxailab/paradox-world-model@322aa2cdceb06831bdc23b04afa865c73eb096d6#subdirectory=packages/atlas_ts
