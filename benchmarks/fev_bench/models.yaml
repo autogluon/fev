@@ -506,49 +506,49 @@ pathfm-300m:
   zero_shot: true
   commercial_use: false
 
-tsfm-1-4m:
+farda-1-4m:
   organization: Predict.ai (by CelMind)
-  url: https://github.com/CelMind/predict-ai-tsfm-1
+  url: https://github.com/CelMind/predict-ai-farda-1
   model_type: pretrained
   zero_shot: true
   commercial_use: false
-  display_name: TSFM-1-4M
+  display_name: Farda-1-4M
   hidden: true
 
-tsfm-1-10m:
+farda-1-10m:
   organization: Predict.ai (by CelMind)
-  url: https://github.com/CelMind/predict-ai-tsfm-1
+  url: https://github.com/CelMind/predict-ai-farda-1
   model_type: pretrained
   zero_shot: true
   commercial_use: false
-  display_name: TSFM-1-10M
+  display_name: Farda-1-10M
   hidden: true
 
-tsfm-1-28m:
+farda-1-28m:
   organization: Predict.ai (by CelMind)
-  url: https://github.com/CelMind/predict-ai-tsfm-1
+  url: https://github.com/CelMind/predict-ai-farda-1
   model_type: pretrained
   zero_shot: true
   commercial_use: false
-  display_name: TSFM-1-28M
+  display_name: Farda-1-28M
   hidden: true
 
-tsfm-1-120m:
+farda-1-120m:
   organization: Predict.ai (by CelMind)
-  url: https://github.com/CelMind/predict-ai-tsfm-1
+  url: https://github.com/CelMind/predict-ai-farda-1
   model_type: pretrained
   zero_shot: true
   commercial_use: false
-  display_name: TSFM-1-120M
+  display_name: Farda-1-120M
   hidden: true
 
-tsfm-1-224m:
+farda-1-224m:
   organization: Predict.ai (by CelMind)
-  url: https://github.com/CelMind/predict-ai-tsfm-1
+  url: https://github.com/CelMind/predict-ai-farda-1
   model_type: pretrained
   zero_shot: true
   commercial_use: false
-  display_name: TSFM-1-224M
+  display_name: Farda-1-224M
 
 zip_5m_v01:
   organization: University of Birmingham
