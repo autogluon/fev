@@ -1,0 +1,1 @@
+aion-forecast[full]==0.1.1
