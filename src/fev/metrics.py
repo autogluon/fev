@@ -357,7 +357,7 @@ class SMAPE(Metric):
 
 
 class QuantileMetric(Metric):
-    """Base class for quantile loss metrics (MQL, WQL, SQL, NZQL).
+    """Base class for quantile metrics (MQL, WQL, SQL, NZQL, ACE).
 
     Subclasses implement `_per_quantile_level`. The overall score is the mean over quantile levels,
     so `SQL` always equals the mean of `SQL[0.1], SQL[0.5], ...` (single code path, cannot drift).
@@ -566,6 +566,37 @@ class WQL(QuantileMetric):
         return ql_agg / np.maximum(abs_true, self.epsilon)[..., None]  # [..., D, Q]
 
 
+class ACE(QuantileMetric):
+    """Average coverage error: mean absolute gap between each quantile level and its empirical coverage.
+
+    The coverage of level `q` is the share of observed values at or below the predicted `q`-quantile, so
+    `ACE = mean over q of |coverage(q) - q|`. Missing observations are ignored. Same formula as `MAECoverage` in
+    GluonTS and ACE in Appendix A.10 of the TabPFN-TS paper (https://arxiv.org/abs/2501.02945).
+
+    Warning:
+        ACE measures calibration only and is not a proper scoring rule: uninformative forecasts can also reach zero.
+        Use it alongside a quantile loss such as `SQL`. Coverage is computed separately for each window and target,
+        so even a well-calibrated forecast scores above zero when there are few observations.
+    """
+
+    def _per_quantile_level(
+        self,
+        *,
+        y_true: np.ndarray,
+        y_pred: np.ndarray,
+        y_past: np.ndarray,
+        y_past_lengths: np.ndarray,
+        q_pred: np.ndarray,
+        seasonality: int,
+        quantile_levels: list[float],
+        reduce_axes: tuple[int, ...],
+    ) -> np.ndarray:
+        y_true = y_true[..., None]  # [N, H, D, 1]
+        covered = np.where(np.isnan(y_true), np.nan, y_true <= q_pred)  # [N, H, D, Q]
+        coverage = np.nanmean(covered, axis=reduce_axes)  # [..., D, Q]
+        return np.abs(coverage - np.array(quantile_levels))
+
+
 def _quantile_loss(
     *,
     y_true: np.ndarray,
@@ -689,4 +720,6 @@ AVAILABLE_METRICS: dict[str, Type[Metric]] = {
     "WQL": WQL,
     "SQL": SQL,
     "NZQL": NZQL,
+    # Quantile calibration
+    "ACE": ACE,
 }
