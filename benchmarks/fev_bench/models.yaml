@@ -202,6 +202,14 @@ timesfm-3:
   commercial_use: false
   display_name: TimesFM-3
 
+timessm-2:
+  organization: Yvann Vincent
+  url: https://huggingface.co/IUseAMouse/TimeSSM-2
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: true
+  display_name: TimeSSM-2
+
 timestral-5m:
   organization: Mistral AI
   url: https://huggingface.co/mistralai/Timestral-5M
