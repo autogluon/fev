@@ -929,7 +929,7 @@ class Task:
         extra_info : dict | None
             Optional dictionary with additional information that will be appended to the evaluation summary.
         per_quantile_scores : bool, default False
-            If True, quantile metrics (MQL, WQL, SQL, NZQL) additionally report a breakdown per quantile level
+            If True, quantile metrics (MQL, WQL, SQL, NZQL, ACE) additionally report a breakdown per quantile level
             (e.g. `SQL[0.1]`, `SQL[0.5]`, `SQL[0.9]`) alongside the overall score. Non-quantile metrics
             are unaffected.
 
@@ -998,13 +998,13 @@ class Task:
 
         Each score is computed with the same formula used by `evaluation_summary`, only reduced over the
         forecast horizon instead of over both items and horizon. As a result, for some metrics
-        (e.g. `WAPE`, `WQL`, `RMSE`, `MAEB`, `WAPEB`) the per-window aggregate is **not** the mean of the
+        (e.g. `WAPE`, `WQL`, `RMSE`, `MAEB`, `WAPEB`, `ACE`) the per-window aggregate is **not** the mean of the
         per-item scores, so this DataFrame must not be re-aggregated to reproduce `evaluation_summary`.
 
         The result may contain non-finite values where a per-item score is undefined: `NaN` for scaled
         metrics (`MASE`, `RMSSE`, `SQL`, `NZQL`) on items with undefined in-sample seasonal error, and
         `NaN` or `inf` for denominator metrics (`WAPE`, `WQL`, `WAPEB`) on all-zero items (unless an
-        `epsilon` is configured).
+        `epsilon` is configured). `ACE` is coarse here, since coverage is estimated from at most `horizon` values.
 
         Parameters
         ----------
@@ -1013,7 +1013,7 @@ class Task:
             [`clean_and_validate_predictions`][fev.Task.clean_and_validate_predictions]. Must have length
             `task.num_windows`.
         per_quantile_scores : bool, default False
-            If True, quantile metrics (MQL, WQL, SQL, NZQL) additionally report a breakdown per quantile
+            If True, quantile metrics (MQL, WQL, SQL, NZQL, ACE) additionally report a breakdown per quantile
             level (e.g. `SQL[0.1]`, `SQL[0.5]`, `SQL[0.9]`) as extra columns alongside the overall score.
 
         Returns
