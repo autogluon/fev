@@ -347,6 +347,14 @@ patchtst:
   zero_shot: false
   commercial_use: true
 
+atlas-ts:
+  organization: ParadoxAI Lab
+  url: https://github.com/paradoxailab/paradox-world-model
+  model_type: task-specific
+  zero_shot: false
+  commercial_use: true
+  display_name: Atlas-TS
+
 tft:
   organization: "—"
   url: https://github.com/awslabs/gluonts
