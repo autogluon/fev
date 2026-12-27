@@ -1,0 +1,9 @@
+predictai-tsfm @ git+https://github.com/CelMind/predict-ai-farda-1.git@1f482a6e1e0c237a6ddbf342578a7402af150c67
+huggingface-hub==1.33.0
+torch==2.9.1
+safetensors==0.8.0
+datasets==4.8.5
+pyarrow==25.0.1
+numpy==1.26.4
+pandas==2.3.3
+PyYAML==6.0.3

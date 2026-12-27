@@ -7,8 +7,8 @@ import datasets
 
 import fev
 
-_HF_REPO_ID = "CelMind/predict-ai-tsfm-1"
-_HF_COMMIT = "ffd4aa83b7e02d04c67b1e1d61edf89127c01261"
+_HF_REPO_ID = "CelMind/predict-ai-farda-1"
+_HF_COMMIT = "3eb8bc1fd4e621e8f98fc7f11863fa728152607b"
 
 
 def _ensure_checkpoint(
@@ -32,15 +32,15 @@ def _ensure_checkpoint(
     return root / revision
 
 
-class PredictAITSFM1Model(fev.ForecastingModel):
-    """Zero-shot Predict.ai TSFM-1 models (4M, 10M, 28M, 120M, 224M) by CelMind Labs."""
+class PredictAIFarda1Model(fev.ForecastingModel):
+    """Zero-shot Predict.ai Farda-1 models (4M, 10M, 28M, 120M, 224M) by CelMind Labs."""
 
-    model_name = "predict_ai_tsfm_1"
+    model_name = "predict_ai_farda_1"
     trained_on_datasets: ClassVar[list[str]] = []
 
     def __init__(
         self,
-        revision: str = "tsfm-1-224m-v1",
+        revision: str = "farda-1-224m-v1",
         repo_id: str = _HF_REPO_ID,
         hf_revision: str = _HF_COMMIT,
         device: str = "cuda",
@@ -72,7 +72,7 @@ class PredictAITSFM1Model(fev.ForecastingModel):
                 checkpoint_dir=self.checkpoint_dir,
             )
             self._model = load_model(
-                "tsfm-1",
+                "farda-1",
                 checkpoint=ckpt,
                 revision=self.revision,
                 device=dev,
