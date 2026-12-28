@@ -173,7 +173,8 @@ class T0Model(fev.ForecastingModel):
 
         task.load_full_dataset()  # task.freq reads the loaded data
         options = predict_options(self.robust)
-        grouped = self.cross_inference > 1 and not (known or past_only)
+        # Cross-inference would leak future data between series whose cutoffs are not aligned
+        grouped = self.cross_inference > 1 and not (known or past_only) and task.has_aligned_cutoffs
 
         predictions_per_window = []
         for window in task.iter_windows():
