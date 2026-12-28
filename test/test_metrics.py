@@ -44,8 +44,8 @@ def _fev_predictions(predictor, train_df):
     return [pred.to_dict("list") for _, pred in ag_predictions.groupby("item_id", as_index=False)]
 
 
-# NZQL has no AutoGluon counterpart; it is checked against a hand-computed reference.
-@pytest.mark.parametrize("eval_metric", [m for m in AVAILABLE_METRICS if m != "NZQL"])
+# NZQL and ACE have no AutoGluon counterpart; they are checked against hand-computed references.
+@pytest.mark.parametrize("eval_metric", [m for m in AVAILABLE_METRICS if m not in ("NZQL", "ACE")])
 def test_when_metrics_computed_then_score_matches_autogluon(model_setup, eval_metric):
     task, train_df, test_df, predictor = model_setup
     task.eval_metric = eval_metric
@@ -192,7 +192,74 @@ def test_nzql_history_scale():
     np.testing.assert_allclose(nzql_scale, [[2.0, 3.0], [np.nan, np.nan], [1.0, 6.0]])
 
 
-@pytest.mark.parametrize("metric_name", ["MQL", "WQL", "SQL", "NZQL"])
+def _ace(y_true, q_pred, quantile_levels, reduce_axes=(0, 1)):
+    """Convenience wrapper: compute all ACE scores from explicit arrays (the history is unused by ACE)."""
+    return fev.metrics.ACE().compute_scores(
+        y_true=y_true,
+        y_pred=q_pred[..., 0],
+        y_past=np.empty((0, y_true.shape[2])),
+        y_past_lengths=np.zeros(len(y_true), dtype=np.int64),
+        q_pred=q_pred,
+        seasonality=1,
+        quantile_levels=quantile_levels,
+        reduce_axes=reduce_axes,
+        per_quantile_scores=True,
+    )
+
+
+def test_ace_matches_hand_computed_reference():
+    """The "80%" interval between the 0.1 and 0.9 quantiles holds only half of the 20 observed values."""
+    # Observed values are 1..20, so a constant forecast of k covers exactly k of them (ties count as covered).
+    y_true = np.arange(1.0, 21.0).reshape(2, 10, 1)  # [N, H, D]
+    q_pred = np.broadcast_to([7.0, 11.0, 17.0], (2, 10, 1, 3))  # coverage 0.35, 0.55, 0.85
+    expected = {"ACE": 0.35 / 3, "ACE[0.1]": 0.25, "ACE[0.5]": 0.05, "ACE[0.9]": 0.05}
+
+    scores = _ace(y_true, q_pred, [0.1, 0.5, 0.9])
+    assert scores.keys() == expected.keys()
+    for name, value in expected.items():
+        np.testing.assert_allclose(scores[name], [value])
+
+    # The order of quantile levels does not matter
+    reordered = _ace(y_true, q_pred[..., ::-1], [0.9, 0.5, 0.1])
+    for name, value in expected.items():
+        np.testing.assert_allclose(reordered[name], [value])
+
+    # Per item: item 0 holds 1..10 (coverage 0.7, 1, 1), item 1 holds 11..20 (coverage 0, 0.1, 0.7)
+    per_item = _ace(y_true, q_pred, [0.1, 0.5, 0.9], reduce_axes=(1,))
+    np.testing.assert_allclose(per_item["ACE"], [[(0.6 + 0.5 + 0.1) / 3], [(0.1 + 0.4 + 0.2) / 3]])
+
+
+def test_ace_ignores_missing_values():
+    """Two of the four observed values are covered; counting the missing ones as misses would give 2 / 6."""
+    y_true = np.array([1.0, 2.0, np.nan, 3.0, 4.0, np.nan]).reshape(1, 6, 1)
+    scores = _ace(y_true, np.full((1, 6, 1, 1), 2.0), [0.5])
+    np.testing.assert_allclose(scores["ACE"], [0.0], atol=1e-12)
+
+
+def test_ace_keeps_targets_separate():
+    """Opposite errors in two targets must not cancel out: pooled coverage would be a perfect 0.5."""
+    y_true = np.tile(np.arange(1.0, 11.0).reshape(1, 10, 1), (1, 1, 2))
+    q_pred = np.broadcast_to(np.array([[2.0], [8.0]]), (1, 10, 2, 1))  # coverage 0.2 and 0.8
+    np.testing.assert_allclose(_ace(y_true, q_pred, [0.5])["ACE"], [0.3, 0.3])
+
+
+def test_ace_matches_reference_on_real_data(model_setup):
+    """The score reported by the task equals a separate per-quantile calculation (nn5 has missing values)."""
+    task, train_df, test_df, predictor = model_setup
+    task.eval_metric = "ACE"
+    predictions = _fev_predictions(predictor, train_df)
+
+    actual = test_df["target"].to_numpy(dtype="float64")
+    gaps = []
+    for q in task.quantile_levels:
+        forecast = np.concatenate([pred[str(q)] for pred in predictions])
+        hits = [y <= f for y, f in zip(actual, forecast) if not np.isnan(y)]
+        gaps.append(abs(sum(hits) / len(hits) - q))
+
+    assert np.isclose(task.evaluation_summary([predictions], model_name="")["ACE"], sum(gaps) / len(gaps))
+
+
+@pytest.mark.parametrize("metric_name", ["MQL", "WQL", "SQL", "NZQL", "ACE"])
 def test_when_per_quantile_scores_then_overall_equals_mean_of_per_level(model_setup, metric_name):
     task, train_df, _, predictor = model_setup
     task.eval_metric = metric_name
@@ -203,7 +270,7 @@ def test_when_per_quantile_scores_then_overall_equals_mean_of_per_level(model_se
     assert np.isclose(summary[metric_name], np.mean(per_level))
 
 
-@pytest.mark.parametrize("metric_name", ["MQL", "WQL", "SQL", "NZQL"])
+@pytest.mark.parametrize("metric_name", ["MQL", "WQL", "SQL", "NZQL", "ACE"])
 def test_when_per_quantile_scores_disabled_then_no_per_level_keys(model_setup, metric_name):
     task, train_df, _, predictor = model_setup
     task.eval_metric = metric_name
