@@ -564,3 +564,29 @@ def test_when_predictions_have_indices_then_evaluation_uses_selected_order(tmp_p
 
     subset_summary = task.evaluation_summary([subset_preds], model_name="subset")
     assert np.isclose(subset_summary["MAE"], 0.0)
+
+
+@pytest.mark.parametrize(
+    "start_offsets, length_offsets, initial_cutoff, expected",
+    [
+        ([0, 0, 0], [0, 0, 0], None, True),
+        ([0, 2, 0], [2, 0, 2], None, True),  # different starts, same ends
+        ([0, 0, 0], [0, 3, 0], None, False),  # different ends
+        ([0, 0, 0], [0, 3, 0], 10, True),  # different ends, same starts
+        ([0, 2, 0], [2, 0, 0], 10, False),  # different starts
+        ([0, 2, 0], [0, 3, 0], "2020-01-12", True),
+    ],
+)
+def test_when_series_have_different_start_or_end_then_has_aligned_cutoffs_is_correct(
+    tmp_path, start_offsets, length_offsets, initial_cutoff, expected
+):
+    rows = []
+    for i, (start_offset, length_offset) in enumerate(zip(start_offsets, length_offsets)):
+        start = pd.Timestamp("2020-01-01") + pd.Timedelta(days=start_offset)
+        for timestamp in pd.date_range(start, periods=20 + length_offset, freq="D"):
+            rows.append({"id": f"id_{i}", "timestamp": timestamp, "target": 1.0})
+    parquet_path = tmp_path / "data.parquet"
+    pd.DataFrame(rows).to_parquet(parquet_path)
+
+    task = fev.Task(dataset_path=str(parquet_path), horizon=4, initial_cutoff=initial_cutoff)
+    assert task.has_aligned_cutoffs is expected

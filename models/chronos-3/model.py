@@ -24,6 +24,8 @@ class Chronos3Model(fev.ForecastingModel):
     and counted again when they are loaded from there.
 
     ``dtype`` (e.g. "float16") defaults to the pipeline's choice: the checkpoint's dtype on CUDA, float32 otherwise.
+    ``cross_learning`` is turned off for tasks where series have different cutoff timestamps (see
+    ``fev.Task.has_aligned_cutoffs``), since the model would otherwise see other series' data after the cutoff.
     ``predict_kwargs`` are passed to ``predict_fev``; with text, the pipeline forecasts items independently and
     turns off ``symmetric_averaging`` and ``trend_differencing``, whatever is passed.
 
@@ -146,10 +148,14 @@ class Chronos3Model(fev.ForecastingModel):
                 raise ValueError("Text conditioning is not supported with as_univariate=True")
             texts, translation_time_s = self._translate(task, text_columns)
 
+        # Cross-learning would leak future data between series whose cutoffs are not aligned
+        cross_learning = self.cross_learning and task.has_aligned_cutoffs
+        if self.cross_learning and not cross_learning:
+            logger.info("Disabling cross_learning for task %s because its cutoffs are not aligned", task.task_name)
         predictions_per_window, self.inference_time = self._get_pipeline().predict_fev(
             task,
             batch_size=self.batch_size,
-            cross_learning=self.cross_learning,
+            cross_learning=cross_learning,
             as_univariate=self.as_univariate,
             texts=texts,
             **self.predict_kwargs,

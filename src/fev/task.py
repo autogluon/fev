@@ -464,6 +464,27 @@ class Task:
         self._dataset_fingerprint: str | None = None
 
     @property
+    def has_aligned_cutoffs(self) -> bool:
+        """Whether all time series share the same cutoff timestamp in each evaluation window.
+
+        Models that share information across series (e.g., Chronos-3 with `cross_learning=True`) can only do so
+        without leaking future data if this is `True`.
+
+        Always `True` if `initial_cutoff` is a timestamp. For integer `initial_cutoff`, `True` if all series end
+        (negative `initial_cutoff`) or start (non-negative `initial_cutoff`) at the same timestamp.
+
+        Loads the dataset with `load_full_dataset()` if it has not been loaded yet.
+        """
+        if isinstance(self.initial_cutoff, str):
+            return True
+        timestamps = self.load_full_dataset().data.table[self.timestamp_column].combine_chunks()
+        lengths = pc.list_value_length(timestamps).to_numpy()
+        timestamps_flat = pc.list_flatten(timestamps).to_numpy(zero_copy_only=False)
+        ends = np.cumsum(lengths)
+        anchors = timestamps_flat[ends - 1] if self.initial_cutoff < 0 else timestamps_flat[ends - lengths]
+        return len(np.unique(anchors)) == 1
+
+    @property
     def cutoffs(self) -> list[int] | list[str]:
         """Cutoffs corresponding to each `EvaluationWindow` in the task.
 
