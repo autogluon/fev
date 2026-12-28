@@ -33,8 +33,10 @@ class Chronos2Model(fev.ForecastingModel):
         model_path = fev.utils.maybe_cache_from_s3(self.model_path)
         pipeline = BaseChronosPipeline.from_pretrained(model_path, device_map=self.device, torch_dtype=torch.float32)
 
+        # Cross-learning would leak future data between series whose cutoffs are not aligned
+        cross_learning = self.cross_learning and task.has_aligned_cutoffs
         predictions_per_window, self.inference_time = pipeline.predict_fev(
-            task, batch_size=self.batch_size, cross_learning=self.cross_learning, as_univariate=self.as_univariate
+            task, batch_size=self.batch_size, cross_learning=cross_learning, as_univariate=self.as_univariate
         )
 
         return predictions_per_window
