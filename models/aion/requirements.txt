@@ -1,1 +1,1 @@
-aion-forecast[full]==0.1.1
+aion-forecast[fev]==0.1.4

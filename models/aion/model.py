@@ -5,66 +5,50 @@ from __future__ import annotations
 from typing import ClassVar
 
 import datasets
-import numpy as np
-import pandas as pd
-import pyarrow as pa
-import pyarrow.compute as pc
 
 import fev
-
-
-def _extract_series(table: pa.Table, column: str) -> list[np.ndarray]:
-    """Extract a list of 1D float64 arrays from a list-valued Arrow column."""
-    arr = table.column(column).combine_chunks()
-    lengths = pc.list_value_length(arr).to_numpy(zero_copy_only=False).astype(np.int64)
-    values = pc.list_flatten(arr).to_numpy(zero_copy_only=False).astype(np.float64)
-    offsets = np.concatenate([[0], np.cumsum(lengths)])
-    return [values[offsets[i] : offsets[i + 1]] for i in range(len(lengths))]
-
-
-def _infer_task_freq(table: pa.Table, timestamp_column: str) -> str | None:
-    """Infer a pandas frequency string from the first series with >= 2 timestamps."""
-    arr = table.column(timestamp_column).combine_chunks()
-    lengths = pc.list_value_length(arr).to_numpy(zero_copy_only=False).astype(np.int64)
-    values = pc.list_flatten(arr).to_numpy(zero_copy_only=False)
-    offsets = np.concatenate([[0], np.cumsum(lengths)])
-    for i in range(len(lengths)):
-        if lengths[i] < 2:
-            continue
-        ts = pd.to_datetime(values[offsets[i] : offsets[i + 1]]).sort_values()
-        if len(ts) >= 3:
-            inferred = pd.infer_freq(ts)
-            if inferred:
-                return str(inferred)
-        diffs = pd.Series(ts).diff().dropna()
-        med = diffs.median()
-        if pd.notna(med) and med > pd.Timedelta(0):
-            return pd.tseries.frequencies.to_offset(med).freqstr
-    return None
 
 
 class AionModel(fev.ForecastingModel):
     """Thin adapter for ``aion-forecast`` (https://pypi.org/project/aion-forecast/).
 
-    Loads a size-matched Chronos-3 anchor plus the gated open-weights expert pool via
-    ``AionPipeline.from_pretrained(...)`` and records per-task wall-clock inference time.
+    Runs one fixed causal Empirical-Bayes stacking configuration over a zero-overlap
+    Apache-2.0 expert pool (``Chronos-3`` anchor + ``Chronos-2``, ``T0-Gamma``,
+    ``Toto-2.0``, ``TiRex-2``, ``Ridge-Fourier``, ``Damped-Theta``) loaded from a
+    pinned Hugging Face revision. Reports per-task validation-fold fitting time in
+    ``training_time_s`` and test-window forecasting time in ``inference_time_s``.
     """
 
     model_name = "aion"
     trained_on_datasets: ClassVar[list[str]] = []
+    _REVISIONS: ClassVar[dict[str, str]] = {
+        "tablinum/aion-tiny": "250fa8634a2d1649103c69a4b6188a70c442d0d7",
+        "tablinum/aion-mini": "fcfb3c12f2bbd96e4f2226794a61e3f7c9204236",
+        "tablinum/aion-small": "d676648757ce1514cfbd96dcc7089c083d1b7b7f",
+        "tablinum/aion-base": "e24984d8bc322ebee9b2243a396198e034b42ca7",
+        "tablinum/aion-large": "ef38ae5d5df5b375af2ff1a130b20a573fd2e5ed",
+    }
 
     def __init__(
         self,
         model_path: str = "tablinum/aion-large",
-        experts: str = "full",
-        device: str = "auto",
         revision: str | None = None,
+        experts: str = "config",
+        device: str = "auto",
+        batch_size: int = 128,
+        cross_learning: bool = True,
     ):
         super().__init__()
         self.model_path = model_path
+        self.revision = revision or self._REVISIONS.get(model_path)
+        if not self.revision:
+            raise ValueError(
+                f"No pinned revision configured for {model_path!r}; pass an explicit 40-char HF commit SHA."
+            )
         self.experts = experts
         self.device = device
-        self.revision = revision
+        self.batch_size = int(batch_size)
+        self.cross_learning = bool(cross_learning)
         self._pipeline = None
 
     def _get_pipeline(self):
@@ -73,46 +57,17 @@ class AionModel(fev.ForecastingModel):
 
             self._pipeline = AionPipeline.from_pretrained(
                 self.model_path,
-                device_map=self.device,
-                experts=self.experts,
                 revision=self.revision,
+                experts=self.experts,
+                device_map=self.device,
+                cross_learning=self.cross_learning,
             )
         return self._pipeline
 
     def _fit_predict(self, task: fev.Task) -> list[datasets.DatasetDict]:
-        pipeline = self._get_pipeline()
-        levels = [float(q) for q in task.quantile_levels]
-        horizon = int(task.horizon)
-        predictions_per_window: list[datasets.DatasetDict] = []
-
-        with self._record_inference_time():
-            for window in task.iter_windows():
-                past_data, _ = window.get_input_data()
-                past_table = past_data.data.table
-                freq = _infer_task_freq(past_table, task.timestamp_column)
-                per_target: dict[str, datasets.Dataset] = {}
-
-                for target_col in task.target_columns:
-                    series_list = _extract_series(past_table, target_col)
-                    quantiles, median = pipeline.predict_quantiles(
-                        series_list,
-                        prediction_length=horizon,
-                        quantile_levels=levels,
-                        freq=freq,
-                    )
-                    columns: dict[str, np.ndarray] = {"predictions": np.asarray(median, dtype=np.float64)}
-                    for k, lv in enumerate(levels):
-                        columns[str(lv)] = np.asarray(quantiles[:, :, k], dtype=np.float64)
-                    per_target[target_col] = datasets.Dataset(
-                        pa.table(
-                            {
-                                name: pa.FixedSizeListArray.from_arrays(
-                                    pa.array(arr.reshape(-1), pa.float64()), horizon
-                                )
-                                for name, arr in columns.items()
-                            }
-                        )
-                    )
-                predictions_per_window.append(datasets.DatasetDict(per_target))
-
-        return predictions_per_window
+        predictions, self.training_time, self.inference_time = self._get_pipeline().predict_fev(
+            task,
+            batch_size=self.batch_size,
+            cross_learning=self.cross_learning,
+        )
+        return predictions

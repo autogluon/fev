@@ -562,7 +562,7 @@ aion-tiny:
   organization: Tablinum
   url: https://huggingface.co/tablinum/aion-tiny
   model_type: system
-  zero_shot: true
+  zero_shot: false
   commercial_use: true
   hidden: true
 
@@ -570,7 +570,7 @@ aion-mini:
   organization: Tablinum
   url: https://huggingface.co/tablinum/aion-mini
   model_type: system
-  zero_shot: true
+  zero_shot: false
   commercial_use: true
   hidden: true
 
@@ -578,7 +578,7 @@ aion-small:
   organization: Tablinum
   url: https://huggingface.co/tablinum/aion-small
   model_type: system
-  zero_shot: true
+  zero_shot: false
   commercial_use: true
   hidden: true
 
@@ -586,7 +586,7 @@ aion-base:
   organization: Tablinum
   url: https://huggingface.co/tablinum/aion-base
   model_type: system
-  zero_shot: true
+  zero_shot: false
   commercial_use: true
   hidden: true
 
@@ -594,5 +594,5 @@ aion-large:
   organization: Tablinum
   url: https://huggingface.co/tablinum/aion-large
   model_type: system
-  zero_shot: true
+  zero_shot: false
   commercial_use: true
