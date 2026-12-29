@@ -96,6 +96,14 @@ moirai-2_0:
   zero_shot: true
   commercial_use: false
 
+seqfm-25m:
+  organization: INIT Grupa
+  url: https://huggingface.co/init-grupa/SeqFM-25M
+  model_type: pretrained
+  zero_shot: true
+  commercial_use: true
+  display_name: SeqFM-25M
+
 simons-25m:
   organization: Abel AI Lab
   url: https://huggingface.co/abel-lab/Simons-25M

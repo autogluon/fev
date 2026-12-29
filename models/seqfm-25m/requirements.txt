@@ -1,0 +1,1 @@
+seqfm @ git+https://github.com/INIT-hr/SeqFM.git@v1.0.0
