@@ -14,19 +14,19 @@ class AionModel(fev.ForecastingModel):
 
     Runs one fixed causal Empirical-Bayes stacking configuration over a zero-overlap
     Apache-2.0 expert pool (``Chronos-3`` anchor + ``Chronos-2``, ``T0-Gamma``,
-    ``Toto-2.0``, ``TiRex-2``, ``Ridge-Fourier``, ``Damped-Theta``) loaded from a
-    pinned Hugging Face revision. Reports per-task validation-fold fitting time in
-    ``training_time_s`` and test-window forecasting time in ``inference_time_s``.
+    ``Toto-2.0``, ``NX-AI/TiRex-2-fevbench``, ``Ridge-Fourier``, ``Damped-Theta``)
+    loaded from a pinned Hugging Face revision. Reports per-task validation-fold fitting
+    time in ``training_time_s`` and test-window forecasting time in ``inference_time_s``.
     """
 
     model_name = "aion"
     trained_on_datasets: ClassVar[list[str]] = []
     _REVISIONS: ClassVar[dict[str, str]] = {
-        "tablinum/aion-tiny": "250fa8634a2d1649103c69a4b6188a70c442d0d7",
-        "tablinum/aion-mini": "fcfb3c12f2bbd96e4f2226794a61e3f7c9204236",
-        "tablinum/aion-small": "d676648757ce1514cfbd96dcc7089c083d1b7b7f",
-        "tablinum/aion-base": "e24984d8bc322ebee9b2243a396198e034b42ca7",
-        "tablinum/aion-large": "ef38ae5d5df5b375af2ff1a130b20a573fd2e5ed",
+        "tablinum/aion-tiny": "106062738f9de23d9955b9bfb767e493cdf24640",
+        "tablinum/aion-mini": "fc25d376034b4619880373da2078a1a239bbe523",
+        "tablinum/aion-small": "7104037bacdc3c3e656849ee2276a41307577621",
+        "tablinum/aion-base": "19573927c5ad0395776e55e6c962bcda146b6550",
+        "tablinum/aion-large": "4c90f73de4b9dabb31f8aff78860eca1a8aa81a9",
     }
 
     def __init__(
