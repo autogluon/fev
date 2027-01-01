@@ -473,6 +473,11 @@ def pairwise_comparison(
             raise ValueError(
                 f"baseline_model '{baseline_model}' is missing. Available models: {errors_df.columns.to_list()}"
             )
+        if num_baseline_failures := errors_df[baseline_model].isna().sum():
+            raise ValueError(
+                f"Results for baseline_model '{baseline_model}' are missing for "
+                f"{num_baseline_failures} out of {len(errors_df)} tasks."
+            )
         for col in errors_df.columns:
             if col != baseline_model:
                 errors_df[col] = errors_df[col].fillna(errors_df[baseline_model])
