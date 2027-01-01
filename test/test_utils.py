@@ -477,3 +477,41 @@ def test_when_dataset_has_indices_then_past_future_split_uses_selected_order():
     assert list(past[0]["target"]) == [1.0, 1.0, 1.0]
     assert list(future["id"]) == ["A", "B"]
     assert list(future[1]["target"]) == [2.0]
+
+
+def test_when_empty_long_df_provided_then_empty_dataset_with_expected_schema_is_returned():
+    empty_df = pd.DataFrame(
+        {
+            "item_id": pd.Series([], dtype="string"),
+            "timestamp": pd.Series([], dtype="datetime64[ns]"),
+            "target": pd.Series([], dtype="float64"),
+            "category": pd.Series([], dtype="string"),
+        }
+    )
+    ds = fev.utils.convert_long_df_to_hf_dataset(empty_df, id_column="item_id", static_columns=["category"])
+    assert len(ds) == 0
+    assert ds.features == datasets.Features(
+        {
+            "item_id": datasets.Value("string"),
+            "category": datasets.Value("string"),
+            "timestamp": datasets.Sequence(datasets.Value("timestamp[ns]")),
+            "target": datasets.Sequence(datasets.Value("float64")),
+        }
+    )
+
+
+def test_when_empty_long_table_provided_then_empty_dataset_is_returned():
+    import pyarrow as pa
+
+    empty_table = pa.table(
+        {
+            "id": pa.array([], type=pa.string()),
+            "timestamp": pa.array([], type=pa.timestamp("ns")),
+            "target": pa.array([], type=pa.float64()),
+        }
+    )
+    ds = fev.utils.convert_long_table_to_hf_dataset(empty_table)
+    assert len(ds) == 0
+    assert isinstance(ds.features["id"], datasets.Value)
+    assert isinstance(ds.features["timestamp"], datasets.Sequence)
+    assert isinstance(ds.features["target"], datasets.Sequence)

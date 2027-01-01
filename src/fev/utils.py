@@ -182,9 +182,12 @@ def convert_long_df_to_hf_dataset(
     static_columns
         Names of columns that contain static (time-independent) features.
     """
+    id_values = df[id_column].astype(str)
+    if len(id_values) == 0 and pd.api.types.is_object_dtype(id_values):
+        id_values = id_values.astype("string")
     df = df.assign(
         **{
-            id_column: df[id_column].astype(str),
+            id_column: id_values,
             timestamp_column: pd.to_datetime(df[timestamp_column]),
         }
     )
@@ -233,10 +236,10 @@ def convert_long_table_to_hf_dataset(
     id_arr = table[id_column].combine_chunks().to_numpy(zero_copy_only=False)
     n = len(id_arr)
     if n == 0:
-        change_points = np.array([], dtype=np.int64)
+        offsets_np = np.array([0], dtype=np.int32)
     else:
         change_points = np.where(id_arr[:-1] != id_arr[1:])[0] + 1
-    offsets_np = np.concatenate([[0], change_points, [n]]).astype(np.int32)
+        offsets_np = np.concatenate([[0], change_points, [n]]).astype(np.int32)
     first_row_per_group = pa.array(offsets_np[:-1].astype(np.int64))
     offsets_arr = pa.array(offsets_np)
 
