@@ -11,6 +11,7 @@ from typing import Any, Iterable, Literal
 import datasets
 import numpy as np
 import pandas as pd
+import pyarrow as pa
 import pyarrow.compute as pc
 import pydantic
 from pydantic_core import ArgsKwargs
@@ -874,15 +875,28 @@ class Task:
                     f"Predictions for '{target_col}' are missing columns {sorted(missing)}. "
                     f"Expected: {sorted(expected_columns)}"
                 )
-            lengths = pc.list_value_length(table.column(PREDICTIONS)).to_numpy()
-            if not np.all(lengths == self.horizon):
-                bad_idx = int(np.argmax(lengths != self.horizon))
-                raise ValueError(
-                    f"Predictions for '{target_col}' have wrong length at item {bad_idx}: "
-                    f"got {lengths[bad_idx]}, expected {self.horizon}"
-                )
-            for col in expected_columns:
+            for col in sorted(expected_columns):
+                col_lengths = pc.list_value_length(table.column(col))
+                lengths = col_lengths.to_numpy(zero_copy_only=False)
+                if col_lengths.null_count > 0 or not np.all(lengths == self.horizon):
+                    bad_mask = pd.isna(lengths) | (lengths != self.horizon)
+                    bad_idx = int(np.argmax(bad_mask))
+                    raise ValueError(
+                        f"Predictions for '{target_col}' have wrong length in column '{col}' at item {bad_idx}: "
+                        f"got {lengths[bad_idx]}, expected {self.horizon}"
+                    )
                 flat = pc.list_flatten(table.column(col))
+                if flat.null_count > 0:
+                    bad_flat_idx = int(np.argmax(pc.is_null(flat).to_numpy(zero_copy_only=False)))
+                    bad_item = bad_flat_idx // self.horizon
+                    raise ValueError(
+                        f"Predictions contain NaN, Inf, or null values. "
+                        f"First invalid value in column '{col}' for target '{target_col}' at item {bad_item}."
+                    )
+                if len(flat) > 0 and not (pa.types.is_floating(flat.type) or pa.types.is_integer(flat.type)):
+                    raise ValueError(
+                        f"Predictions in column '{col}' for target '{target_col}' must be numeric, got {flat.type}."
+                    )
                 if not pc.all(pc.is_finite(flat)).as_py():
                     flat_np = flat.to_numpy(zero_copy_only=False)
                     bad_flat_idx = int(np.argmax(~np.isfinite(flat_np)))

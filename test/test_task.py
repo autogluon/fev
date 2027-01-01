@@ -590,3 +590,112 @@ def test_when_series_have_different_start_or_end_then_has_aligned_cutoffs_is_cor
 
     task = fev.Task(dataset_path=str(parquet_path), horizon=4, initial_cutoff=initial_cutoff)
     assert task.has_aligned_cutoffs is expected
+
+
+@pytest.mark.parametrize(
+    "bad_predictions, match",
+    [
+        # Compensating quantile lengths across items: total flattened size equals N * H * Q (8),
+        # which previously bypassed validation and silently scrambled values during reshape.
+        (
+            [
+                {"predictions": [1.0, 2.0], "0.1": [0.1], "0.9": [10.0, 20.0, 30.0]},
+                {"predictions": [3.0, 4.0], "0.1": [40.0, 50.0, 60.0], "0.9": [0.9]},
+            ],
+            "wrong length",
+        ),
+        # Null list entry in a quantile column
+        (
+            [
+                {"predictions": [1.0, 2.0], "0.1": None, "0.9": [1.5, 2.5]},
+                {"predictions": [3.0, 4.0], "0.1": [2.5, 3.5], "0.9": [3.5, 4.5]},
+            ],
+            "wrong length",
+        ),
+        # Arrow null (None) inside point predictions previously bypassed pc.all(pc.is_finite(...))
+        (
+            [
+                {"predictions": [1.0, None], "0.1": [0.5, 0.5], "0.9": [1.5, 1.5]},
+                {"predictions": [3.0, 4.0], "0.1": [2.5, 2.5], "0.9": [3.5, 3.5]},
+            ],
+            "NaN, Inf, or null",
+        ),
+        # Arrow null (None) inside quantile predictions
+        (
+            [
+                {"predictions": [1.0, 2.0], "0.1": [0.5, None], "0.9": [1.5, 1.5]},
+                {"predictions": [3.0, 4.0], "0.1": [2.5, 2.5], "0.9": [3.5, 3.5]},
+            ],
+            "NaN, Inf, or null",
+        ),
+        # All-null list<null> column previously raised ArrowNotImplementedError instead of ValueError
+        (
+            [
+                {"predictions": [None, None], "0.1": [0.5, 0.5], "0.9": [1.5, 1.5]},
+                {"predictions": [3.0, 4.0], "0.1": [2.5, 2.5], "0.9": [3.5, 3.5]},
+            ],
+            "NaN, Inf, or null",
+        ),
+        # Non-numeric values previously raised ArrowNotImplementedError instead of ValueError
+        (
+            [
+                {"predictions": ["a", "b"], "0.1": [0.5, 0.5], "0.9": [1.5, 1.5]},
+                {"predictions": ["c", "d"], "0.1": [2.5, 2.5], "0.9": [3.5, 3.5]},
+            ],
+            "must be numeric",
+        ),
+        # Standard NaN / Inf values continue to be rejected with ValueError
+        (
+            [
+                {"predictions": [1.0, float("inf")], "0.1": [0.5, 0.5], "0.9": [1.5, 1.5]},
+                {"predictions": [3.0, 4.0], "0.1": [2.5, 2.5], "0.9": [3.5, 3.5]},
+            ],
+            "NaN or Inf",
+        ),
+    ],
+)
+def test_when_predictions_have_invalid_lengths_nulls_or_non_finite_values_then_validation_raises(
+    tmp_path, bad_predictions, match
+):
+    dataset_path = tmp_path / "data.parquet"
+    timestamps = pd.date_range("2024-01-01", periods=6, freq="D")
+    datasets.Dataset.from_list(
+        [
+            {"id": "A", "timestamp": timestamps, "target": [1.0] * 6},
+            {"id": "B", "timestamp": timestamps, "target": [2.0] * 6},
+        ]
+    ).to_parquet(dataset_path)
+
+    task = fev.Task(
+        dataset_path=str(dataset_path),
+        horizon=2,
+        eval_metric="MQL",
+        quantile_levels=[0.1, 0.9],
+    )
+
+    with pytest.raises(ValueError, match=match):
+        task.evaluation_summary([bad_predictions], model_name="bad_model")
+
+
+def test_when_predictions_have_valid_integer_values_then_validation_passes(tmp_path):
+    dataset_path = tmp_path / "data.parquet"
+    timestamps = pd.date_range("2024-01-01", periods=6, freq="D")
+    datasets.Dataset.from_list(
+        [
+            {"id": "A", "timestamp": timestamps, "target": [1.0] * 6},
+            {"id": "B", "timestamp": timestamps, "target": [2.0] * 6},
+        ]
+    ).to_parquet(dataset_path)
+
+    task = fev.Task(
+        dataset_path=str(dataset_path),
+        horizon=2,
+        eval_metric="MQL",
+        quantile_levels=[0.1, 0.9],
+    )
+    valid_int_preds = [
+        {"predictions": [1, 2], "0.1": [0, 1], "0.9": [2, 3]},
+        {"predictions": [2, 3], "0.1": [1, 2], "0.9": [3, 4]},
+    ]
+    summary = task.evaluation_summary([valid_int_preds], model_name="int_model")
+    assert np.isfinite(summary["MQL"])
