@@ -98,6 +98,37 @@ class PandasAdapter(DatasetAdapter):
 class GluonTSAdapter(PandasAdapter):
     """Converts dataset to format required by GluonTS."""
 
+    @classmethod
+    def _align_categorical_columns(
+        cls, past_df: pd.DataFrame, future_df: pd.DataFrame, id_column: str
+    ) -> tuple[pd.DataFrame, pd.DataFrame]:
+        """Assign shared CategoricalDtype to columns present in both past_df and future_df."""
+        past_casts: dict[str, pd.CategoricalDtype] = {}
+        future_casts: dict[str, pd.CategoricalDtype] = {}
+        for col in past_df.columns:
+            if col == id_column or col not in future_df.columns:
+                continue
+            if not (
+                pd.api.types.is_object_dtype(past_df[col])
+                or pd.api.types.is_string_dtype(past_df[col])
+                or isinstance(past_df[col].dtype, pd.CategoricalDtype)
+            ):
+                continue
+            combined = pd.concat([past_df[col], future_df[col]], ignore_index=True)
+            if isinstance(combined.dtype, pd.CategoricalDtype):
+                cat_dtype = combined.dtype
+            else:
+                categories = combined.dropna().unique()
+                if isinstance(categories, pd.arrays.ArrowExtensionArray):
+                    categories = pd.Index(categories.to_numpy())
+                cat_dtype = pd.CategoricalDtype(categories=sorted(categories))
+            past_casts[col] = cat_dtype
+            future_casts[col] = cat_dtype
+        if past_casts:
+            past_df = past_df.astype(past_casts)
+            future_df = future_df.astype(future_casts)
+        return past_df, future_df
+
     @staticmethod
     def _convert_dtypes(
         df: pd.DataFrame,
@@ -105,10 +136,12 @@ class GluonTSAdapter(PandasAdapter):
         category_as_ordinal: bool = False,
         float_dtype: str = "float32",
     ) -> pd.DataFrame:
-        """Convert numeric dtypes to float32 and object dtypes to category"""
+        """Convert numeric dtypes to float32 and object/string dtypes to category"""
         astype_dict = {}
         for col in df.columns:
-            if pd.api.types.is_object_dtype(df[col]):
+            if not isinstance(df[col].dtype, pd.CategoricalDtype) and (
+                pd.api.types.is_object_dtype(df[col]) or pd.api.types.is_string_dtype(df[col])
+            ):
                 astype_dict[col] = "category"
             elif pd.api.types.is_numeric_dtype(df[col]):
                 astype_dict[col] = float_dtype
@@ -143,6 +176,7 @@ class GluonTSAdapter(PandasAdapter):
             static_columns=static_columns,
         )
 
+        past_df, future_df = cls._align_categorical_columns(past_df, future_df, id_column=id_column)
         past_df = cls._convert_dtypes(past_df, id_column=id_column, category_as_ordinal=True)
         future_df = cls._convert_dtypes(future_df, id_column=id_column, category_as_ordinal=True)
         if static_df is not None:
