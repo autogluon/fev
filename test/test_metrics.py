@@ -114,6 +114,48 @@ def test_seasonal_error_per_item_empty():
     assert result.dtype == np.float64
 
 
+def test_seasonal_error_per_item_empty_multivariate_preserves_num_dims():
+    y_past = np.empty((0, 2), dtype=np.float64)
+    y_past_lengths = np.empty((0,), dtype=np.int64)
+    result = _seasonal_error_per_item(y_past=y_past, y_past_lengths=y_past_lengths, seasonality=1, aggregate_fn=np.abs)
+    assert result.shape == (0, 2)
+    assert result.dtype == np.float64
+
+    y_true = np.empty((0, 3, 2), dtype=np.float64)
+    y_pred = np.empty((0, 3, 2), dtype=np.float64)
+    q_pred = np.empty((0, 3, 2, 1), dtype=np.float64)
+    for metric in [
+        fev.metrics.MASE(),
+        fev.metrics.RMSSE(),
+        fev.metrics.SQL(),
+    ]:
+        scores = metric.compute(
+            y_true=y_true,
+            y_pred=y_pred,
+            y_past=y_past,
+            y_past_lengths=y_past_lengths,
+            q_pred=q_pred,
+            seasonality=1,
+            quantile_levels=[0.5],
+        )
+        assert scores.shape == (2,)
+        assert np.isnan(scores).all()
+
+
+@pytest.mark.parametrize("bad_seasonality", [0, -1])
+@pytest.mark.parametrize(
+    "arrays",
+    [
+        [np.array([1.0, 2.0, 3.0, 4.0]), np.array([1.0, 2.0, 3.0, 4.0])],
+        [np.array([1.0, 2.0, 3.0]), np.array([1.0, 2.0, 3.0, 4.0, 5.0])],
+    ],
+)
+def test_seasonal_error_per_item_invalid_seasonality(bad_seasonality, arrays):
+    flat, lengths = _arrays_to_flat(arrays)
+    with pytest.raises(ValueError, match="`seasonality` must be >= 1"):
+        _seasonal_error_per_item(y_past=flat, y_past_lengths=lengths, seasonality=bad_seasonality, aggregate_fn=np.abs)
+
+
 @pytest.mark.parametrize("metric_type", [fev.metrics.MASE, fev.metrics.SQL])
 def test_zero_seasonal_error_with_epsilon(metric_type):
     # The three histories have seasonal errors of zero, one, and NaN (too short).

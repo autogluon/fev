@@ -607,11 +607,11 @@ def _seasonal_error_per_item(
     -------
     np.ndarray [N, D]
     """
+    if seasonality < 1:
+        raise ValueError(f"`seasonality` must be >= 1 (got {seasonality})")
+
     num_series = len(y_past_lengths)
     num_dims = y_past.shape[1]
-
-    if num_series == 0:
-        return np.array([], dtype="float64").reshape(0, 0)
 
     num_diffs_per_series = np.maximum(y_past_lengths - seasonality, 0)
 
