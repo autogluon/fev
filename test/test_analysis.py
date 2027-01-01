@@ -163,3 +163,39 @@ def test_when_leaderboard_called_with_inconsistent_num_forecasts_then_raises(moc
     mock_summaries.loc[mock_summaries["model_name"] == "model_b", "num_forecasts"] = 200
     with pytest.raises(ValueError, match="inconsistent values"):
         fev.leaderboard(mock_summaries.head(2), baseline_model="model_b", normalize_time_per_n_forecasts=100)
+
+
+def test_when_pairwise_comparison_imputes_with_missing_baseline_then_raises(mock_summaries):
+    summaries_with_missing_baseline = mock_summaries.copy()
+    summaries_with_missing_baseline.loc[
+        (summaries_with_missing_baseline["model_name"] == "model_b")
+        & (summaries_with_missing_baseline["dataset_path"] == "d2"),
+        "test_error",
+    ] = float("nan")
+
+    with pytest.raises(ValueError, match="Results for baseline_model 'model_b' are missing for 1 out of 2 tasks"):
+        fev.pairwise_comparison(
+            summaries_with_missing_baseline,
+            missing_strategy="impute",
+            baseline_model="model_b",
+        )
+
+
+def test_when_pairwise_comparison_imputes_with_complete_baseline_then_fills_missing_model_scores(mock_summaries):
+    summaries_with_missing_model = mock_summaries.copy()
+    summaries_with_missing_model.loc[
+        (summaries_with_missing_model["model_name"] == "model_a")
+        & (summaries_with_missing_model["dataset_path"] == "d2"),
+        "test_error",
+    ] = float("nan")
+
+    result = fev.pairwise_comparison(
+        summaries_with_missing_model,
+        missing_strategy="impute",
+        baseline_model="model_b",
+    )
+    # On d1: model_a=1.0 < model_b=2.0 (model_a wins); on d2: model_a imputed to 2.0 == model_b=2.0 (tie)
+    assert result.loc[("model_a", "model_b"), "win_rate"] == pytest.approx(0.75)
+    assert result.loc[("model_a", "model_a"), "win_rate"] == pytest.approx(0.5)
+    assert result.loc[("model_b", "model_b"), "win_rate"] == pytest.approx(0.5)
+    assert result["skill_score"].notna().all()
